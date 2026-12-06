@@ -14,7 +14,9 @@ const doneBgLight = Color(0xFFE8F5E9);
 const doneBgDark = Color(0xFF14532D);
 
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key});
+  final VoidCallback? onOpenSettings;
+
+  const HomeScreen({super.key, this.onOpenSettings});
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -81,7 +83,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                       IconButton.filledTonal(
                         icon: const Icon(Icons.settings_outlined),
-                        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                        onPressed: widget.onOpenSettings ?? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
                       ),
                     ],
                   ),

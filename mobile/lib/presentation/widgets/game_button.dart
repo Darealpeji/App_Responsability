@@ -10,6 +10,7 @@ class GameButton extends StatefulWidget {
   final Color foreground;
   final double height;
   final double fontSize;
+  final Widget? icon;
 
   const GameButton({
     super.key,
@@ -19,6 +20,7 @@ class GameButton extends StatefulWidget {
     this.foreground = primaryDark,
     this.height = buttonMainHeight,
     this.fontSize = 18,
+    this.icon,
   });
 
   const GameButton.secondary({
@@ -27,6 +29,7 @@ class GameButton extends StatefulWidget {
     required this.onPressed,
     this.height = buttonMainHeight,
     this.fontSize = 18,
+    this.icon,
   })  : background = primaryBlue,
         foreground = Colors.white;
 
@@ -36,7 +39,18 @@ class GameButton extends StatefulWidget {
     required this.onPressed,
     this.height = buttonMainHeight,
     this.fontSize = 18,
+    this.icon,
   })  : background = successGreen,
+        foreground = Colors.white;
+
+  const GameButton.danger({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.height = buttonMainHeight,
+    this.fontSize = 18,
+    this.icon,
+  })  : background = adventureRed,
         foreground = Colors.white;
 
   @override
@@ -93,10 +107,19 @@ class _GameButtonState extends State<GameButton> {
                     borderRadius: BorderRadius.circular(radiusButton),
                     boxShadow: const [BoxShadow(color: Color.fromRGBO(0, 50, 100, 0.12), blurRadius: 10, offset: Offset(0, 4))],
                   ),
-                  child: Text(
-                    widget.label,
-                    textAlign: TextAlign.center,
-                    style: headingFont(fontSize: widget.fontSize, fontWeight: FontWeight.w600, color: widget.foreground),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (widget.icon != null) ...[widget.icon!, const SizedBox(width: 8)],
+                      Flexible(
+                        child: Text(
+                          widget.label,
+                          textAlign: TextAlign.center,
+                          style: headingFont(fontSize: widget.fontSize, fontWeight: FontWeight.w600, color: widget.foreground),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
