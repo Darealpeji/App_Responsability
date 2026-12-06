@@ -76,7 +76,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       }
       await ref.read(familyRepositoryProvider).updateSettings(taskNames: names);
       ref.invalidate(familyProvider);
-      ref.invalidate(weekProvider(ref.read(selectedWeekProvider)));
+      ref.invalidate(weekProvider);
+      ref.invalidate(statsProvider);
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Responsabilités enregistrées')));
     } on ApiException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
