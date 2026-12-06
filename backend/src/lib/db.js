@@ -1,13 +1,13 @@
-import Database from "better-sqlite3";
+import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 import { config } from "../config.js";
 
 fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
 
-export const db = new Database(config.dbPath);
-db.pragma("journal_mode = WAL");
-db.pragma("foreign_keys = ON");
+export const db = new DatabaseSync(config.dbPath);
+db.exec("PRAGMA journal_mode = WAL");
+db.exec("PRAGMA foreign_keys = ON");
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS families (
@@ -74,12 +74,9 @@ export function getOrCreateWeek(familyId, weekStart) {
   let week = db.prepare("SELECT * FROM weeks WHERE family_id = ? AND week_start = ?").get(familyId, weekStart);
   if (!week) {
     const info = db.prepare("INSERT INTO weeks (family_id, week_start) VALUES (?, ?)").run(familyId, weekStart);
-    week = db.prepare("SELECT * FROM weeks WHERE id = ?").get(info.lastInsertRowid);
+    week = db.prepare("SELECT * FROM weeks WHERE id = ?").get(Number(info.lastInsertRowid));
     const insertTask = db.prepare("INSERT INTO tasks (week_id, day_index, done) VALUES (?, ?, 0)");
-    const tx = db.transaction((weekId) => {
-      for (let i = 0; i < 7; i++) insertTask.run(weekId, i);
-    });
-    tx(week.id);
+    for (let i = 0; i < 7; i++) insertTask.run(week.id, i);
   }
   return week;
 }
