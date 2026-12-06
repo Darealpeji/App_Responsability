@@ -98,7 +98,9 @@ class ApiClient {
     // ignore: avoid_print
     print('API ERROR type=${e.type} message=${e.message} error=${e.error}');
     final data = e.response?.data;
-    final message = data is Map && data['message'] is String ? data['message'] as String : 'Erreur réseau (${e.response?.statusCode ?? 'hors ligne'})';
+    final message = data is Map && data['message'] is String
+        ? data['message'] as String
+        : (e.response == null ? 'Erreur réseau (hors ligne)' : 'Erreur serveur (${e.response?.statusCode})');
     throw ApiException(e.response?.statusCode ?? 0, message);
   }
 
