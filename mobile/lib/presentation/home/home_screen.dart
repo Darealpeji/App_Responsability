@@ -82,7 +82,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Les Missions de Champion', style: Theme.of(context).textTheme.displayLarge?.copyWith(color: primaryBlue)),
+                            Text('Mission Champion', style: Theme.of(context).textTheme.displayLarge?.copyWith(color: primaryBlue)),
                             stats.when(
                               data: (s) => Text('Les responsabilités de ${s.kidName}', style: Theme.of(context).textTheme.bodyMedium),
                               loading: () => Text('Bonne aventure !', style: Theme.of(context).textTheme.bodyMedium),
@@ -283,7 +283,12 @@ class _QuestCardState extends State<_QuestCard> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text('Glisse pour voir les autres quêtes ➡️', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: const Color(0xFF5C4A00))),
+                    Text(
+                      q.startWeek != null
+                          ? 'Comptée depuis ${weekLabel(q.startWeek!)} • glisse ➡️ pour voir les autres quêtes'
+                          : 'Glisse ➡️ pour voir les autres quêtes',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: const Color(0xFF5C4A00)),
+                    ),
                   ],
                 );
               },

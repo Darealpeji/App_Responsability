@@ -89,10 +89,20 @@ flutter build apk --release --dart-define=API_BASE_URL=http://<IP_LAN_DU_PC>:300
 `index.html` à la racine fonctionne sans serveur (données stockées localement dans
 le navigateur) — pratique pour un test rapide sur tablette.
 
-## Nom de l'app sur l'écran d'accueil Android
-Après `flutter create --platforms android .`, ouvre `mobile/android/app/src/main/AndroidManifest.xml`
-et remplace `android:label="missions_champion"` par `android:label="Les Missions de Champion"`.
+## Nom et icône de l'app sur l'écran d'accueil Android
+Après `flutter create --platforms android .` :
+1. Ouvre `mobile/android/app/src/main/AndroidManifest.xml` et remplace `android:label="missions_champion"` par `android:label="Mission Champion"`
+2. Génère l'icône coupe 🏆 (déjà fournie dans `mobile/assets/app_icon.png`) :
+   ```bash
+   cd mobile
+   dart run flutter_launcher_icons
+   ```
 
-## Nom de l'app sur l'écran d'accueil Android
-Après `flutter create --platforms android .`, ouvre `mobile/android/app/src/main/AndroidManifest.xml`
-et remplace `android:label="missions_champion"` par `android:label="Les Missions de Champion"`.
+## Nom et icône de l'app sur l'écran d'accueil Android
+Après `flutter create --platforms android .` :
+1. Ouvre `mobile/android/app/src/main/AndroidManifest.xml` et remplace `android:label="missions_champion"` par `android:label="Mission Champion"`
+2. Génère l'icône coupe 🏆 (déjà fournie dans `mobile/assets/app_icon.png`) :
+   ```bash
+   cd mobile
+   dart run flutter_launcher_icons
+   ```
