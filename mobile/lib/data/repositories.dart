@@ -53,10 +53,10 @@ class FamilyRepository {
 
   FamilyRepository(this.api);
 
-  Future<Family> getFamily() async => Family.fromJson(await api.get('/api/family'));
+  Future<FamilyInfo> getFamily() async => FamilyInfo.fromJson(await api.get('/api/family'));
 
-  Future<Family> updateSettings({String? kidName, int? switchGoalWeeks}) async {
-    return Family.fromJson(await api.put('/api/family', {
+  Future<FamilyInfo> updateSettings({String? kidName, int? switchGoalWeeks}) async {
+    return FamilyInfo.fromJson(await api.put('/api/family', {
       if (kidName != null) 'kidName': kidName,
       if (switchGoalWeeks != null) 'switchGoalWeeks': switchGoalWeeks,
     }));
@@ -67,7 +67,7 @@ final familyRepositoryProvider = Provider<FamilyRepository>((ref) {
   return FamilyRepository(ref.watch(apiClientProvider));
 });
 
-final familyProvider = FutureProvider<Family>((ref) {
+final familyProvider = FutureProvider<FamilyInfo>((ref) {
   return ref.watch(familyRepositoryProvider).getFamily();
 });
 

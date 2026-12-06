@@ -28,7 +28,7 @@ class UserSession {
   }
 }
 
-class Family {
+class FamilyInfo {
   final int id;
   final String name;
   final String kidName;
@@ -36,7 +36,7 @@ class Family {
   final String inviteCode;
   final List<Member> members;
 
-  Family({
+  FamilyInfo({
     required this.id,
     required this.name,
     required this.kidName,
@@ -45,7 +45,7 @@ class Family {
     required this.members,
   });
 
-  factory Family.fromJson(Map<String, dynamic> json) => Family(
+  factory FamilyInfo.fromJson(Map<String, dynamic> json) => FamilyInfo(
         id: json['id'] as int,
         name: json['name'] as String,
         kidName: json['kidName'] as String,
