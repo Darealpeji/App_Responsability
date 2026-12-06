@@ -32,11 +32,13 @@ class LevelPath extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('🗺️ Carte de la semaine', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 14),
+          const SizedBox(height: 18),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Row(
+                children: [
                 for (var i = 0; i < week.tasks.length; i++) ...[
                   _LevelNode(
                     task: week.tasks[i],
@@ -54,7 +56,8 @@ class LevelPath extends StatelessWidget {
                       ),
                     ),
                 ],
-              ],
+                ],
+              ),
             ),
           ),
         ],

@@ -118,6 +118,30 @@ class Week {
       );
 }
 
+class Quest {
+  final int id;
+  final String name;
+  final int goalWeeks;
+  final int perfectWeeks;
+  final bool unlocked;
+
+  Quest({
+    required this.id,
+    required this.name,
+    required this.goalWeeks,
+    required this.perfectWeeks,
+    required this.unlocked,
+  });
+
+  factory Quest.fromJson(Map<String, dynamic> json) => Quest(
+        id: json['id'] as int,
+        name: json['name'] as String,
+        goalWeeks: json['goalWeeks'] as int,
+        perfectWeeks: json['perfectWeeks'] as int,
+        unlocked: json['unlocked'] as bool,
+      );
+}
+
 class Stats {
   final String kidName;
   final int totalEuros;
@@ -125,6 +149,7 @@ class Stats {
   final int switchGoalWeeks;
   final bool switchUnlocked;
   final int currentDoneCount;
+  final List<Quest> quests;
 
   Stats({
     required this.kidName,
@@ -133,6 +158,7 @@ class Stats {
     required this.switchGoalWeeks,
     required this.switchUnlocked,
     required this.currentDoneCount,
+    required this.quests,
   });
 
   factory Stats.fromJson(Map<String, dynamic> json) => Stats(
@@ -142,5 +168,17 @@ class Stats {
         switchGoalWeeks: json['switchGoalWeeks'] as int,
         switchUnlocked: json['switchUnlocked'] as bool,
         currentDoneCount: (json['currentWeek'] as Map<String, dynamic>)['doneCount'] as int,
+        quests: ((json['quests'] as List?) ?? []).map((q) => Quest.fromJson(q as Map<String, dynamic>)).toList(),
       );
+
+  List<Quest> get allQuests => [
+        Quest(
+          id: -1,
+          name: 'la Switch 🎮',
+          goalWeeks: switchGoalWeeks,
+          perfectWeeks: perfectWeeks,
+          unlocked: switchUnlocked,
+        ),
+        ...quests,
+      ];
 }

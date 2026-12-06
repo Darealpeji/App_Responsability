@@ -20,12 +20,16 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _kidName = TextEditingController();
   final _goal = TextEditingController();
+  final _questName = TextEditingController();
+  final _questWeeks = TextEditingController();
   bool _saving = false;
 
   @override
   void dispose() {
     _kidName.dispose();
     _goal.dispose();
+    _questName.dispose();
+    _questWeeks.dispose();
     super.dispose();
   }
 
@@ -58,6 +62,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Future<void> _addQuest() async {
+    final name = _questName.text.trim();
+    final weeks = int.tryParse(_questWeeks.text.trim());
+    if (name.isEmpty || weeks == null || weeks < 1 || weeks > 52) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Donne un nom et un nombre de semaines entre 1 et 52')));
+      return;
+    }
+    try {
+      await ref.read(questsRepositoryProvider).addQuest(name, weeks);
+      _questName.clear();
+      _questWeeks.clear();
+      ref.invalidate(questsProvider);
+      ref.invalidate(statsProvider);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Quête « $name » ajoutée !')));
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
+  Future<void> _deleteQuest(int id) async {
+    await ref.read(questsRepositoryProvider).deleteQuest(id);
+    ref.invalidate(questsProvider);
+    ref.invalidate(statsProvider);
   }
 
   Future<void> _logout() async {
@@ -144,6 +173,65 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ],
                   ),
+                ),
+                const SizedBox(height: 16),
+                Consumer(
+                  builder: (context, ref2, _) {
+                    final quests = ref2.watch(questsProvider);
+                    return GameCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Text('🗺️', style: TextStyle(fontSize: 22)),
+                              const SizedBox(width: 8),
+                              Expanded(child: Text('Grandes quêtes', style: Theme.of(context).textTheme.titleLarge)),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          quests.when(
+                            data: (list) => Column(
+                              children: [
+                                if (list.isEmpty) Text('Aucune quête personnalisée pour le moment.', style: Theme.of(context).textTheme.bodyMedium),
+                                for (final q in list)
+                                  ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Text(q.unlocked ? '🏆' : '🎯', style: const TextStyle(fontSize: 22)),
+                                    title: Text(q.name, style: const TextStyle(fontWeight: FontWeight.w800)),
+                                    subtitle: Text('${q.perfectWeeks}/${q.goalWeeks} semaines parfaites'),
+                                    trailing: IconButton(
+                                      icon: const Icon(Icons.delete_outline, color: adventureRed),
+                                      onPressed: () => _deleteQuest(q.id),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            loading: () => const SizedBox.shrink(),
+                            error: (_, __) => const SizedBox.shrink(),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _questName,
+                            decoration: const InputDecoration(labelText: 'Nom de la nouvelle quête (ex. « Un vélo »))'),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _questWeeks,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                            decoration: const InputDecoration(labelText: 'Semaines parfaites à atteindre'),
+                          ),
+                          const SizedBox(height: 16),
+                          GameButton.secondary(
+                            label: 'Ajouter la quête',
+                            onPressed: _addQuest,
+                            icon: const Icon(Icons.add, color: Colors.white, size: 20),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 16),
                 GameCard(

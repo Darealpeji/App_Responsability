@@ -110,3 +110,30 @@ final statsRepositoryProvider = Provider<StatsRepository>((ref) {
 final statsProvider = FutureProvider<Stats>((ref) {
   return ref.watch(statsRepositoryProvider).getStats();
 });
+
+class QuestsRepository {
+  final ApiClient api;
+
+  QuestsRepository(this.api);
+
+  Future<List<Quest>> listQuests() async {
+    final data = await api.get('/api/quests');
+    return (data['quests'] as List).map((q) => Quest.fromJson(q as Map<String, dynamic>)).toList();
+  }
+
+  Future<Quest> addQuest(String name, int goalWeeks) async {
+    return Quest.fromJson(await api.post('/api/quests', {'name': name, 'goalWeeks': goalWeeks}));
+  }
+
+  Future<void> deleteQuest(int id) async {
+    await api.dio.delete('/api/quests/$id');
+  }
+}
+
+final questsRepositoryProvider = Provider<QuestsRepository>((ref) {
+  return QuestsRepository(ref.watch(apiClientProvider));
+});
+
+final questsProvider = FutureProvider<List<Quest>>((ref) {
+  return ref.watch(questsRepositoryProvider).listQuests();
+});

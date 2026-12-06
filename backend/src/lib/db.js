@@ -67,7 +67,16 @@ CREATE TABLE IF NOT EXISTS rewards (
 CREATE INDEX IF NOT EXISTS idx_users_family ON users(family_id);
 CREATE INDEX IF NOT EXISTS idx_weeks_family ON weeks(family_id, week_start);
 CREATE INDEX IF NOT EXISTS idx_tasks_week ON tasks(week_id);
+CREATE TABLE IF NOT EXISTS quests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  family_id INTEGER NOT NULL REFERENCES families(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  goal_weeks INTEGER NOT NULL CHECK (goal_weeks BETWEEN 1 AND 52),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_rewards_family ON rewards(family_id);
+CREATE INDEX IF NOT EXISTS idx_quests_family ON quests(family_id);
 `);
 
 export function getOrCreateWeek(familyId, weekStart) {

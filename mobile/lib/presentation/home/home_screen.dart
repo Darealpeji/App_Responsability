@@ -10,8 +10,8 @@ import '../widgets/game_button.dart';
 import '../widgets/level_path.dart';
 import '../widgets/star_burst.dart';
 
-const doneBgLight = Color(0xFFE8F5E9);
-const doneBgDark = Color(0xFF14532D);
+const doneBgLight = Color(0xFFFFE5E5);
+const doneBgDark = Color(0xFF5C1A1A);
 
 class HomeScreen extends ConsumerStatefulWidget {
   final VoidCallback? onOpenSettings;
@@ -24,13 +24,26 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final GlobalKey<StarBurstState> _starKey = GlobalKey<StarBurstState>();
-  bool _switchDismissed = false;
+  bool _weekCelebrating = false;
+  bool _questDismissed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listen(statsProvider, (prev, next) {
+      final s = next.valueOrNull;
+      if (s != null && !s.allQuests.any((q) => q.unlocked) && _questDismissed) {
+        setState(() => _questDismissed = false);
+      }
+    });
+  }
 
   Future<void> _toggleTask(Week week, WeekTask task) async {
     final repo = ref.read(weeksRepositoryProvider);
     final updated = await repo.setTask(week.weekStart, task.index, !task.done);
     if (!task.done) {
       _starKey.currentState?.burst(big: updated.doneCount == 7);
+      if (updated.doneCount == 7) setState(() => _weekCelebrating = true);
     }
     ref.invalidate(weekProvider(week.weekStart));
     ref.invalidate(statsProvider);
@@ -107,18 +120,60 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
           StarBurst(key: _starKey),
-          if (stats.hasValue && stats.value!.switchUnlocked && !_switchDismissed)
-            _SwitchCelebration(onDismiss: () => setState(() => _switchDismissed = true)),
+          if (_weekCelebrating)
+            _WeekCelebration(onDismiss: () => setState(() => _weekCelebrating = false)),
+          if (!_weekCelebrating && stats.hasValue && stats.value!.allQuests.any((q) => q.unlocked) && !_questDismissed)
+            _QuestCelebration(
+              quest: stats.value!.allQuests.firstWhere((q) => q.unlocked),
+              onDismiss: () => setState(() => _questDismissed = true),
+            ),
         ],
       ),
     );
   }
 }
 
-class _SwitchCelebration extends StatelessWidget {
+class _WeekCelebration extends StatelessWidget {
   final VoidCallback onDismiss;
 
-  const _SwitchCelebration({required this.onDismiss});
+  const _WeekCelebration({required this.onDismiss});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.black.withValues(alpha: 0.55),
+      child: Center(
+        child: Container(
+          margin: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: cream,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: shadowCard,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('⭐', style: TextStyle(fontSize: 72)),
+              const SizedBox(height: 8),
+              Text('+1 € !', style: Theme.of(context).textTheme.displayLarge?.copyWith(color: adventureRed)),
+              const SizedBox(height: 4),
+              Text('Semaine parfaite !', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: primaryDark)),
+              const SizedBox(height: 20),
+              GameButton(label: 'Continuer ▶', onPressed: onDismiss),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuestCelebration extends StatelessWidget {
+  final Quest quest;
+  final VoidCallback onDismiss;
+
+  const _QuestCelebration({required this.quest, required this.onDismiss});
 
   @override
   Widget build(BuildContext context) {
@@ -141,7 +196,7 @@ class _SwitchCelebration extends StatelessWidget {
               const Text('🏆', style: TextStyle(fontSize: 64)),
               const SizedBox(height: 12),
               Text(
-                'Félicitations, tu as rempli la mission Switch ! Tu es un champion !',
+                'Félicitations, tu as rempli la mission ${quest.name} ! Tu es un champion !',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(color: primaryDark),
               ),
@@ -162,8 +217,7 @@ class _QuestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unlocked = stats.switchUnlocked;
-    final pct = (stats.perfectWeeks / stats.switchGoalWeeks).clamp(0.0, 1.0);
+    final quests = stats.allQuests;
     return Container(
       decoration: BoxDecoration(
         color: cream,
@@ -176,32 +230,40 @@ class _QuestCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(unlocked ? '🎮' : '🗺️', style: const TextStyle(fontSize: 30)),
+              const Text('🗺️', style: TextStyle(fontSize: 30)),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(unlocked ? 'Switch débloquée !' : 'Quête : la Switch', style: Theme.of(context).textTheme.titleLarge),
+                child: Text('Les grandes quêtes', style: Theme.of(context).textTheme.titleLarge),
               ),
               Text('💰 ${stats.totalEuros} €', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: const Color(0xFFB25E00))),
             ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            unlocked
-                ? 'Niveau terminé, bravo champion ! 🏆'
-                : '${stats.perfectWeeks}/${stats.switchGoalWeeks} semaines parfaites — encore ${stats.switchGoalWeeks - stats.perfectWeeks} !',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: const Color(0xFF5C4A00)),
-          ),
           const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-              value: pct,
-              minHeight: 16,
-              backgroundColor: const Color(0xFFEAD9A0),
-              valueColor: AlwaysStoppedAnimation<Color>(unlocked ? adventureRed : energyYellow),
+          for (final q in quests) ...[
+            Row(
+              children: [
+                Text(q.unlocked ? '🏆' : '🎯', style: const TextStyle(fontSize: 20)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    q.unlocked ? '${q.name} — quête réussie !' : '${q.name} : ${q.perfectWeeks}/${q.goalWeeks} semaines parfaites',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: const Color(0xFF5C4A00)),
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 10),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: (q.perfectWeeks / q.goalWeeks).clamp(0.0, 1.0),
+                minHeight: 14,
+                backgroundColor: const Color(0xFFEAD9A0),
+                valueColor: AlwaysStoppedAnimation<Color>(q.unlocked ? adventureRed : energyYellow),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           Row(
             children: [
               Text('Cette semaine : ${stats.currentDoneCount}/7 ⭐', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: const Color(0xFF5C4A00))),
@@ -312,7 +374,7 @@ class _TodayCard extends StatelessWidget {
     final done = task.done;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = done ? (dark ? doneBgDark : doneBgLight) : Theme.of(context).colorScheme.surface;
-    final textColor = done ? (dark ? Colors.white : const Color(0xFF1B5E20)) : Theme.of(context).colorScheme.onSurface;
+    final textColor = done ? (dark ? Colors.white : const Color(0xFFB71C1C)) : Theme.of(context).colorScheme.onSurface;
     return Container(
       decoration: BoxDecoration(
         color: cardBg,
@@ -392,19 +454,40 @@ class _DayCardState extends State<_DayCard> with SingleTickerProviderStateMixin 
     final done = widget.task.done;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = done ? (dark ? doneBgDark : doneBgLight) : Theme.of(context).colorScheme.surface;
-    final textColor = done ? (dark ? Colors.white : const Color(0xFF1B5E20)) : Theme.of(context).colorScheme.onSurface;
+    final textColor = done ? (dark ? Colors.white : const Color(0xFFB71C1C)) : Theme.of(context).colorScheme.onSurface;
     return ScaleTransition(
       scale: Tween(begin: 1.0, end: 0.94).animate(CurvedAnimation(parent: _tap, curve: Curves.easeOut)),
       child: GestureDetector(
         onTap: _onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(24),
-            border: done ? Border.all(color: adventureRed, width: 2.5) : null,
-            boxShadow: shadowCard,
-          ),
-          padding: const EdgeInsets.all(12),
+        child: SizedBox(
+          height: 143,
+          child: Stack(
+            children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 138,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Color.lerp(cardBg, Colors.black, 0.22),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 138,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: cardBg,
+                    borderRadius: BorderRadius.circular(24),
+                    border: done ? Border.all(color: adventureRed, width: 2.5) : null,
+                    boxShadow: shadowCard,
+                  ),
+                  padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -432,6 +515,10 @@ class _DayCardState extends State<_DayCard> with SingleTickerProviderStateMixin 
             ],
           ),
         ),
+      ),
+    ],
+  ),
+  ),
       ),
     );
   }
