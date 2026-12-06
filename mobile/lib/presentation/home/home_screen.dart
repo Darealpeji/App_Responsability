@@ -395,7 +395,7 @@ class _WeekView extends StatelessWidget {
             crossAxisCount: 2,
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            mainAxisExtent: 138,
+            mainAxisExtent: 148,
           ),
           itemCount: others.length,
           itemBuilder: (context, i) => _DayCard(task: others[i], onToggle: () => onToggle(others[i])),
@@ -507,14 +507,14 @@ class _DayCardState extends State<_DayCard> with SingleTickerProviderStateMixin 
       child: GestureDetector(
         onTap: _onTap,
         child: SizedBox(
-          height: 143,
+          height: 148,
           child: Stack(
             children: [
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: 0,
-                height: 138,
+                height: 143,
                 child: Container(
                   decoration: BoxDecoration(
                     color: Color.lerp(cardBg, Colors.black, 0.22),
@@ -526,7 +526,7 @@ class _DayCardState extends State<_DayCard> with SingleTickerProviderStateMixin 
                 top: 0,
                 left: 0,
                 right: 0,
-                height: 138,
+                height: 143,
                 child: Container(
                   decoration: BoxDecoration(
                     color: cardBg,
