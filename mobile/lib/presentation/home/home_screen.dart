@@ -56,19 +56,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
           SafeArea(
-            child: RefreshIndicator(
-              onRefresh: () async {
-                ref.invalidate(statsProvider);
-                ref.invalidate(weekProvider(weekStart));
-              },
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(-20, -8, -20, 0),
-                    child: const MeadowScene(height: 170),
-                  ),
-                  const SizedBox(height: 10),
+            child: Column(
+              children: [
+                const MeadowScene(height: 170),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: () async {
+                      ref.invalidate(statsProvider);
+                      ref.invalidate(weekProvider(weekStart));
+                    },
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                      children: [
+                        const SizedBox(height: 4),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -128,8 +128,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     loading: () => const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator())),
                     error: (e, _) => Center(child: Text('Erreur: $e')),
                   ),
-                ],
-              ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           StarBurst(key: _starKey),
