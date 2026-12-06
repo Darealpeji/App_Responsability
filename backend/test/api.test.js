@@ -90,8 +90,8 @@ try {
   papa.accessToken = refreshed.data.accessToken;
 
   console.log("famille: reglage du prenom et objectif");
-  const upd = await api("PUT", "/api/family", { token: papa.accessToken, body: { kidName: "Léo", switchGoalWeeks: 2 } });
-  check("PUT family -> 200", upd.status === 200 && upd.data.kidName === "Léo" && upd.data.switchGoalWeeks === 2);
+  const upd = await api("PUT", "/api/family", { token: papa.accessToken, body: { kidName: "Léo" } });
+  check("PUT family -> 200", upd.status === 200 && upd.data.kidName === "Léo");
   const fam2 = await api("GET", "/api/family", { token: maman.accessToken });
   check("maman voit 2 membres et le prenom", fam2.data.members.length === 2 && fam2.data.kidName === "Léo");
 
@@ -116,7 +116,8 @@ try {
   console.log("stats: +1€ et objectif Switch");
   const stats = await api("GET", "/api/stats", { token: maman.accessToken });
   check("maman voit aussi totalEuros=1 (synchro famille)", stats.data.totalEuros === 1);
-  check("perfectWeeks=1, goal=2, switch verrouillée", stats.data.perfectWeeks === 1 && stats.data.switchGoalWeeks === 2 && stats.data.switchUnlocked === false);
+  check("quête Switch semée par défaut (goal 4, verrouillée)", stats.data.quests.some((q) => q.name.includes("Switch") && q.goalWeeks === 4 && q.unlocked === false));
+  check("perfectWeeks=1", stats.data.perfectWeeks === 1);
   check("semaine courante parfaite", stats.data.currentWeek.perfect === true);
 
   const again = await api("PUT", `/api/weeks/${weekStart}/tasks/3`, { token: papa.accessToken, body: { done: false } });
@@ -131,16 +132,16 @@ try {
   const qBad = await api("POST", "/api/quests", { token: papa.accessToken, body: { name: "", goalWeeks: 2 } });
   check("nom vide -> 400", qBad.status === 400);
   const qList = await api("GET", "/api/quests", { token: maman.accessToken });
-  check("maman voit la quête", qList.status === 200 && qList.data.quests.length === 1);
+  check("maman voit la quête Switch par défaut + la perso", qList.status === 200 && qList.data.quests.length === 2);
   const statsQ = await api("GET", "/api/stats", { token: papa.accessToken });
-  check("stats inclut la quête avec progression", statsQ.data.quests.length === 1 && statsQ.data.quests[0].perfectWeeks === statsQ.data.perfectWeeks && statsQ.data.quests[0].unlocked === false);
+  check("stats inclut les quêtes avec progression", statsQ.data.quests.length === 2 && statsQ.data.quests.every((q) => q.perfectWeeks === statsQ.data.perfectWeeks));
 
   console.log("reset de semaine");
   const reset = await api("POST", `/api/weeks/${weekStart}/reset`, { token: papa.accessToken });
   check("reset -> 0/7", reset.status === 200 && reset.data.doneCount === 0);
   const statsReset = await api("GET", "/api/stats", { token: papa.accessToken });
   check("reset supprime la récompense", statsReset.data.totalEuros === 0);
-  check("quête repasse verrouillée après reset", statsReset.data.quests[0].unlocked === false);
+  check("quête repasse verrouillée après reset", statsReset.data.quests.every((q) => !q.unlocked));
   const qDel = await api("DELETE", "/api/quests/" + q1.data.id, { token: papa.accessToken });
   check("suppression quête -> 204", qDel.status === 204);
 

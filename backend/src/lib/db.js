@@ -79,6 +79,12 @@ CREATE INDEX IF NOT EXISTS idx_rewards_family ON rewards(family_id);
 CREATE INDEX IF NOT EXISTS idx_quests_family ON quests(family_id);
 `);
 
+db.exec(`
+INSERT INTO quests (family_id, name, goal_weeks)
+SELECT f.id, '🎮 La Switch', 4 FROM families f
+WHERE NOT EXISTS (SELECT 1 FROM quests q WHERE q.family_id = f.id);
+`);
+
 export function getOrCreateWeek(familyId, weekStart) {
   let week = db.prepare("SELECT * FROM weeks WHERE family_id = ? AND week_start = ?").get(familyId, weekStart);
   if (!week) {

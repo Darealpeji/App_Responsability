@@ -19,7 +19,6 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _kidName = TextEditingController();
-  final _goal = TextEditingController();
   final _questName = TextEditingController();
   final _questWeeks = TextEditingController();
   bool _saving = false;
@@ -27,7 +26,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   void dispose() {
     _kidName.dispose();
-    _goal.dispose();
     _questName.dispose();
     _questWeeks.dispose();
     super.dispose();
@@ -38,8 +36,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     try {
       await ref.read(familyRepositoryProvider).updateSettings(
             kidName: _kidName.text.trim(),
-            switchGoalWeeks: int.tryParse(_goal.text.trim()),
-          );
+            );
       ref.invalidate(familyProvider);
       ref.invalidate(statsProvider);
       if (mounted) {
@@ -104,7 +101,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           error: (e, _) => Center(child: Text('Erreur: $e')),
           data: (f) {
             _kidName.text = _kidName.text.isEmpty ? f.kidName : _kidName.text;
-            _goal.text = _goal.text.isEmpty ? f.switchGoalWeeks.toString() : _goal.text;
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
               children: [
@@ -127,14 +123,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         decoration: const InputDecoration(labelText: "Prénom de l'enfant"),
                       ),
                       const SizedBox(height: 12),
-                      TextField(
-                        controller: _goal,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        decoration: const InputDecoration(
-                          labelText: 'Semaines parfaites pour débloquer la Switch',
-                        ),
-                      ),
                       const SizedBox(height: 16),
                       GameButton(
                         label: _saving ? '…' : 'Enregistrer',

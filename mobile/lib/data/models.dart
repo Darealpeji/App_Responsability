@@ -32,7 +32,6 @@ class FamilyInfo {
   final int id;
   final String name;
   final String kidName;
-  final int switchGoalWeeks;
   final String inviteCode;
   final List<Member> members;
 
@@ -40,7 +39,6 @@ class FamilyInfo {
     required this.id,
     required this.name,
     required this.kidName,
-    required this.switchGoalWeeks,
     required this.inviteCode,
     required this.members,
   });
@@ -49,7 +47,6 @@ class FamilyInfo {
         id: json['id'] as int,
         name: json['name'] as String,
         kidName: json['kidName'] as String,
-        switchGoalWeeks: json['switchGoalWeeks'] as int,
         inviteCode: json['inviteCode'] as String,
         members: (json['members'] as List)
             .map((m) => Member.fromJson(m as Map<String, dynamic>))
@@ -146,8 +143,6 @@ class Stats {
   final String kidName;
   final int totalEuros;
   final int perfectWeeks;
-  final int switchGoalWeeks;
-  final bool switchUnlocked;
   final int currentDoneCount;
   final List<Quest> quests;
 
@@ -155,8 +150,6 @@ class Stats {
     required this.kidName,
     required this.totalEuros,
     required this.perfectWeeks,
-    required this.switchGoalWeeks,
-    required this.switchUnlocked,
     required this.currentDoneCount,
     required this.quests,
   });
@@ -165,20 +158,9 @@ class Stats {
         kidName: json['kidName'] as String,
         totalEuros: json['totalEuros'] as int,
         perfectWeeks: json['perfectWeeks'] as int,
-        switchGoalWeeks: json['switchGoalWeeks'] as int,
-        switchUnlocked: json['switchUnlocked'] as bool,
         currentDoneCount: (json['currentWeek'] as Map<String, dynamic>)['doneCount'] as int,
         quests: ((json['quests'] as List?) ?? []).map((q) => Quest.fromJson(q as Map<String, dynamic>)).toList(),
       );
 
-  List<Quest> get allQuests => [
-        Quest(
-          id: -1,
-          name: 'la Switch 🎮',
-          goalWeeks: switchGoalWeeks,
-          perfectWeeks: perfectWeeks,
-          unlocked: switchUnlocked,
-        ),
-        ...quests,
-      ];
+  List<Quest> get allQuests => quests;
 }

@@ -206,14 +206,28 @@ class _QuestCelebration extends StatelessWidget {
   }
 }
 
-class _QuestCard extends StatelessWidget {
+class _QuestCard extends StatefulWidget {
   final Stats stats;
 
   const _QuestCard({required this.stats});
 
   @override
+  State<_QuestCard> createState() => _QuestCardState();
+}
+
+class _QuestCardState extends State<_QuestCard> {
+  final PageController _page = PageController();
+  int _index = 0;
+
+  @override
+  void dispose() {
+    _page.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final quests = stats.allQuests;
+    final quests = widget.stats.allQuests;
     return Container(
       decoration: BoxDecoration(
         color: cream,
@@ -231,40 +245,72 @@ class _QuestCard extends StatelessWidget {
               Expanded(
                 child: Text('Les grandes quêtes', style: Theme.of(context).textTheme.titleLarge),
               ),
-              Text('💰 ${stats.totalEuros} €', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: const Color(0xFFB25E00))),
+              Text('💰 ${widget.stats.totalEuros} €', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: const Color(0xFFB25E00))),
             ],
           ),
           const SizedBox(height: 12),
-          for (final q in quests) ...[
-            Row(
-              children: [
-                Text(q.unlocked ? '🏆' : '🎯', style: const TextStyle(fontSize: 20)),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    q.unlocked ? '${q.name} — quête réussie !' : '${q.name} : ${q.perfectWeeks}/${q.goalWeeks} semaines parfaites',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: const Color(0xFF5C4A00)),
+          SizedBox(
+            height: 96,
+            child: PageView.builder(
+              controller: _page,
+              itemCount: quests.length,
+              onPageChanged: (i) => setState(() => _index = i),
+              itemBuilder: (context, i) {
+                final q = quests[i];
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(q.unlocked ? '🏆' : '🎯', style: const TextStyle(fontSize: 20)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            q.unlocked ? '${q.name} — quête réussie !' : '${q.name} : ${q.perfectWeeks}/${q.goalWeeks} semaines parfaites',
+                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: const Color(0xFF5C4A00)),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: LinearProgressIndicator(
+                        value: (q.perfectWeeks / q.goalWeeks).clamp(0.0, 1.0),
+                        minHeight: 14,
+                        backgroundColor: const Color(0xFFEAD9A0),
+                        valueColor: AlwaysStoppedAnimation<Color>(q.unlocked ? adventureRed : energyYellow),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text('Glisse pour voir les autres quêtes ➡️', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: const Color(0xFF5C4A00))),
+                  ],
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < quests.length; i++)
+                Container(
+                  width: i == _index ? 20 : 8,
+                  height: 8,
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  decoration: BoxDecoration(
+                    color: i == _index ? adventureRed : const Color(0xFFEAD9A0),
+                    borderRadius: BorderRadius.circular(999),
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: LinearProgressIndicator(
-                value: (q.perfectWeeks / q.goalWeeks).clamp(0.0, 1.0),
-                minHeight: 14,
-                backgroundColor: const Color(0xFFEAD9A0),
-                valueColor: AlwaysStoppedAnimation<Color>(q.unlocked ? adventureRed : energyYellow),
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
+            ],
+          ),
+          const SizedBox(height: 10),
           Row(
             children: [
-              Text('Cette semaine : ${stats.currentDoneCount}/7 ⭐', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: const Color(0xFF5C4A00))),
+              Text('Cette semaine : ${widget.stats.currentDoneCount}/7 ⭐', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: const Color(0xFF5C4A00))),
               const Spacer(),
-              if (stats.perfectWeeks > 0) Text('🔥 ${stats.perfectWeeks} parfaite(s)', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: const Color(0xFF5C4A00))),
+              if (widget.stats.perfectWeeks > 0) Text('🔥 ${widget.stats.perfectWeeks} parfaite(s)', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: const Color(0xFF5C4A00))),
             ],
           ),
         ],

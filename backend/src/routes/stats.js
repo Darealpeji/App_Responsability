@@ -8,7 +8,7 @@ router.use(requireAuth);
 
 router.get("/", (req, res, next) => {
   try {
-    const family = db.prepare("SELECT kid_name, switch_goal_weeks FROM families WHERE id = ?").get(req.user.family_id);
+    const family = db.prepare("SELECT kid_name FROM families WHERE id = ?").get(req.user.family_id);
     const totalEuros = db
       .prepare("SELECT COALESCE(SUM(amount), 0) AS total FROM rewards WHERE family_id = ?")
       .get(req.user.family_id).total;
@@ -33,15 +33,13 @@ router.get("/", (req, res, next) => {
       kidName: family.kid_name,
       totalEuros,
       perfectWeeks,
-      switchGoalWeeks: family.switch_goal_weeks,
-      switchUnlocked: perfectWeeks >= family.switch_goal_weeks,
-      quests,
       currentWeek: {
         weekStart: currentKey,
         doneCount,
         total: 7,
         perfect: doneCount === 7,
       },
+      quests,
     });
   } catch (err) {
     next(err);
