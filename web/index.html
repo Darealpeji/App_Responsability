@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#E6F7FF">
+<title>Mission Champion</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #00B6ED; --blue-dark: #004D99; --yellow: #FFC629; --red: #FF4D4D;
+    --green: #4CAF50; --sky: #E6F7FF; --cream: #FFF9E6; --orange: #FF9800; --gray: #6B7280;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: "Nunito", system-ui, sans-serif; font-weight: 700; color: var(--blue-dark);
+    background: linear-gradient(180deg, var(--sky), #fff); min-height: 100vh; padding: 16px; padding-bottom: 40px;
+  }
+  h1, .btn, .day-badge { font-family: "Fredoka", "Nunito", sans-serif; }
+  header { text-align: center; margin-bottom: 14px; }
+  header h1 { font-size: 1.7rem; color: var(--blue); font-weight: 600; }
+  header p { color: var(--gray); font-size: .95rem; }
+  .card {
+    background: #fff; border-radius: 24px; padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 5px 14px rgba(0, 50, 100, .12);
+  }
+  .quest { background: var(--cream); }
+  .quest h2 { font-family: "Fredoka", sans-serif; font-size: 1.1rem; display: flex; justify-content: space-between; }
+  .quest .euro { color: #B25E00; }
+  .bar { background: #EAD9A0; border-radius: 999px; height: 14px; overflow: hidden; margin: 10px 0 6px; }
+  .bar > div { background: var(--yellow); height: 100%; border-radius: 999px; transition: width .3s; }
+  .bar.done > div { background: var(--red); }
+  .muted { color: #5C4A00; font-size: .85rem; }
+  .weeknav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px; }
+  .weeknav button {
+    width: 44px; height: 44px; border: none; border-radius: 16px; background: #fff; color: var(--blue);
+    font-size: 1.4rem; font-weight: 900; box-shadow: 0 5px 14px rgba(0,50,100,.12); cursor: pointer;
+  }
+  .weeknav button:disabled { color: var(--gray); }
+  .weeknav span { font-family: "Fredoka", sans-serif; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 380px) { .grid { grid-template-columns: 1fr; } }
+  .task {
+    position: relative; background: #fff; border-radius: 24px; padding: 12px; text-align: center;
+    box-shadow: 0 5px 14px rgba(0,50,100,.12); border: none;
+  }
+  .task .relief { position: absolute; left: 0; right: 0; bottom: -5px; height: 24px; border-radius: 24px;
+    background: rgba(0,0,0,.18); z-index: -1; }
+  .task.done { background: #FFE5E5; }
+  .task.done .relief { background: rgba(180,30,30,.25); }
+  .day-badge { display: inline-block; background: var(--red); color: #fff; font-size: .65rem; font-weight: 600;
+    border-radius: 999px; padding: 3px 10px; margin-bottom: 6px; letter-spacing: .5px; }
+  .task.done .day-badge { background: var(--red); }
+  .task .emoji { font-size: 2rem; display: block; margin: 4px 0; }
+  .task .name { font-size: .9rem; min-height: 2.4em; display: block; color: var(--blue-dark); }
+  .task.done .name { color: #B71C1C; }
+  .btn {
+    display: block; width: 100%; margin-top: 10px; border: none; cursor: pointer; border-radius: 20px;
+    padding: 14px 0 9px; font-size: 1rem; font-weight: 600; color: #fff; background: var(--red);
+    box-shadow: 0 5px 0 rgba(0,0,0,.22); transition: transform .12s;
+  }
+  .task.done .btn { background: var(--red); }
+  .btn:active { transform: scale(.95); }
+  .today { outline: 3px solid var(--orange); }
+  .star-check { position: absolute; top: 8px; right: 10px; font-size: 1.3rem; }
+  .reward { text-align: center; font-family: "Fredoka", sans-serif; font-size: 1.05rem; margin: 14px 0; }
+  .reward.win { background: linear-gradient(90deg, var(--yellow), var(--orange)); color: var(--blue-dark);
+    border-radius: 24px; padding: 16px; border: 3px solid var(--red); }
+  .settings { text-align: center; margin-top: 20px; }
+  .settings input { font-family: inherit; font-weight: 700; border: none; border-radius: 14px; padding: 10px 12px; width: 110px; background: #fff; box-shadow: inset 0 2px 6px rgba(0,50,100,.1); }
+  .settings button { font-family: "Fredoka", sans-serif; border: none; background: var(--blue); color: #fff; border-radius: 999px; padding: 10px 16px; font-weight: 600; cursor: pointer; margin: 4px; }
+  footer { text-align: center; color: var(--gray); font-size: .8rem; margin-top: 24px; }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  @media (prefers-color-scheme: dark) {
+    :root { --sky: #081C33; --cream: #10365C; }
+    body { background: linear-gradient(180deg, #081C33, #0D2B4F); color: #fff; }
+    .card, .task, .weeknav button { background: #10365C; }
+    .task .name { color: #fff; } .task.done .name { color: #FFB3B3; }
+    .task.done { background: #5C1A1A; }
+    header h1 { color: var(--yellow); }
+    .muted { color: #9DB8D2; }
+    .settings input { background: #10365C; color: #fff; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<header>
+  <h1>🏆 Mission Champion</h1>
+  <p id="subtitle">Les responsabilités de <span id="kid-name">mon fils</span></p>
+</header>
+
+<div class="card quest">
+  <h2><span>🗺️ Grande quête : <span id="quest-name">la Switch 🎮</span></span><span class="euro" id="stat-euros">💰 0 €</span></h2>
+  <div class="bar" id="quest-bar"><div id="quest-fill"></div></div>
+  <div class="muted" id="quest-label">0/4 semaines parfaites</div>
+  <div class="muted" id="week-label">Cette semaine : 0/7 ⭐</div>
+</div>
+
+<div class="weeknav">
+  <button id="prev-week">‹</button>
+  <span id="week-nav-label"></span>
+  <button id="next-week">›</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="reward" id="reward"></div>
+
+<div class="settings">
+  <input id="name-input" placeholder="Prénom" maxlength="20">
+  <button id="save-name">Enregistrer</button>
+  <input id="quest-name-input" placeholder="Nom quête" maxlength="30">
+  <input id="goal-input" type="number" min="1" max="52" value="4" style="width:70px" title="Semaines à atteindre">
+  <button id="save-quest">Définir la quête</button>
+</div>
+
+<footer>📱 Version autonome : les données restent sur ce téléphone (aucun serveur).</footer>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(function () {});
+}
+
+(function () {
+  "use strict";
+
+  var DEFAULT_TASKS = [
+    { day: "Lundi", emoji: "🍽️", task: "Mettre le couvert" },
+    { day: "Mardi", emoji: "🍴", task: "Débarrasser la table" },
+    { day: "Mercredi", emoji: "👕", task: "S'habiller tout seul" },
+    { day: "Jeudi", emoji: "🍽️", task: "Mettre le couvert" },
+    { day: "Vendredi", emoji: "🍴", task: "Débarrasser la table" },
+    { day: "Samedi", emoji: "👨‍🍳", task: "Aider à faire à manger" },
+    { day: "Dimanche", emoji: "🧸", task: "Ranger sa chambre" }
+  ];
+
+  var KEY = "mission-champion-pwa-v1";
+
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s) return s; } catch (e) {}
+    return { name: "mon fils", questName: "la Switch 🎮", goal: 4, weeks: {}, euros: 0, tasks: DEFAULT_TASKS.map(function (t) { return t.task; }) };
+  }
+  function save() { localStorage.setItem(KEY, JSON.stringify(store)); }
+  var store = load();
+  if (!store.tasks || store.tasks.length !== 7) store.tasks = DEFAULT_TASKS.map(function (t) { return t.task; });
+  if (!store.weeks) store.weeks = {};
+
+  function mondayOf(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+  function keyOf(d) { var m = mondayOf(d); return m.getFullYear() + "-" + ("0" + (m.getMonth() + 1)).slice(-2) + "-" + ("0" + m.getDate()).slice(-2); }
+  function label(key) { var p = key.split("-"); var m = new Date(+p[0], +p[1] - 1, +p[2]); var e = new Date(m); e.setDate(e.getDate() + 6);
+    function f(d) { return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2); }
+    return f(m) + " → " + f(e); }
+
+  var currentWeek = keyOf(new Date());
+  var todayKey = currentWeek;
+
+  function week() {
+    if (!store.weeks[currentWeek]) store.weeks[currentWeek] = { done: [false,false,false,false,false,false,false], perfect: false };
+    return store.weeks[currentWeek];
+  }
+  function perfectCount() { var n = 0; for (var k in store.weeks) if (store.weeks[k].perfect) n++; return n; }
+
+  function render() {
+    document.getElementById("kid-name").textContent = store.name;
+    document.getElementById("quest-name").textContent = store.questName;
+    document.getElementById("stat-euros").textContent = "💰 " + store.euros + " €";
+    var p = perfectCount();
+    document.getElementById("quest-fill").style.width = Math.min(100, p / store.goal * 100) + "%";
+    document.getElementById("quest-bar").classList.toggle("done", p >= store.goal);
+    document.getElementById("quest-label").textContent = p + "/" + store.goal + " semaines parfaites" + (p >= store.goal ? " — 🏆 QUÊTE RÉUSSIE !" : "");
+    var w = week();
+    var done = w.done.filter(Boolean).length;
+    document.getElementById("week-label").textContent = "Cette semaine : " + done + "/7 ⭐" + (done === 7 ? " — +1 € !" : "");
+    document.getElementById("week-nav-label").textContent = label(currentWeek);
+    document.getElementById("next-week").disabled = currentWeek >= todayKey;
+
+    var grid = document.getElementById("grid");
+    grid.innerHTML = "";
+    var todayIdx = (new Date().getDay() + 6) % 7;
+    DEFAULT_TASKS.forEach(function (t, i) {
+      var b = document.createElement("button");
+      b.className = "task" + (w.done[i] ? " done" : "") + (currentWeek === todayKey && i === todayIdx ? " today" : "");
+      b.innerHTML = '<span class="relief"></span><span class="day-badge">' + t.day.toUpperCase() + (currentWeek === todayKey && i === todayIdx ? " • AUJOURD'HUI" : "") + '</span>' +
+        '<span class="emoji">' + t.emoji + '</span><span class="name">' + (store.tasks[i] || t.task) + '</span>' +
+        '<span class="btn">' + (w.done[i] ? "✔ VALIDÉE !" : "JE VALIDE !") + '</span>' +
+        (w.done[i] ? '<span class="star-check">⭐</span>' : "");
+      b.addEventListener("click", function () { toggle(i); });
+      grid.appendChild(b);
+    });
+
+    var r = document.getElementById("reward");
+    if (p >= store.goal) {
+      r.className = "reward win";
+      r.textContent = "🏁🏆 Félicitations, la quête « " + store.questName + " » est remplie ! Tu es un champion !";
+    } else {
+      r.className = "reward";
+      r.textContent = done === 7 ? "⭐ Semaine parfaite ! +1 € ⭐" : "Encore " + (7 - done) + " responsabilité(s) cette semaine";
+    }
+  }
+
+  function toggle(i) {
+    var w = week();
+    w.done[i] = !w.done[i];
+    if (w.done.every(Boolean) && !w.perfect) { w.perfect = true; store.euros += 1; confetti(); }
+    if (!w.done.every(Boolean)) w.perfect = false;
+    save(); render();
+  }
+
+  document.getElementById("prev-week").addEventListener("click", function () {
+    var p = currentWeek.split("-"); var d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() - 7);
+    currentWeek = keyOf(d); render();
+  });
+  document.getElementById("next-week").addEventListener("click", function () {
+    if (currentWeek >= todayKey) return;
+    var p = currentWeek.split("-"); var d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() + 7);
+    currentWeek = keyOf(d); render();
+  });
+  document.getElementById("save-name").addEventListener("click", function () {
+    var v = document.getElementById("name-input").value.trim();
+    if (v) { store.name = v; save(); render(); }
+  });
+  document.getElementById("save-quest").addEventListener("click", function () {
+    var n = document.getElementById("quest-name-input").value.trim();
+    var g = parseInt(document.getElementById("goal-input").value, 10);
+    if (n) store.questName = n;
+    if (g >= 1 && g <= 52) store.goal = g;
+    save(); render();
+  });
+
+  document.getElementById("name-input").value = store.name;
+  document.getElementById("quest-name-input").value = store.questName;
+  document.getElementById("goal-input").value = store.goal;
+
+  var canvas = document.getElementById("confetti");
+  var ctx = canvas.getContext ? canvas.getContext("2d") : null;
+  var pieces = []; var running = false;
+  function confetti() {
+    if (!ctx || typeof requestAnimationFrame !== "function") return;
+    canvas.width = innerWidth; canvas.height = innerHeight;
+    var colors = ["#FFC629", "#FF9800", "#FF4D4D", "#FFFFFF", "#00B6ED"];
+    for (var i = 0; i < 90; i++) pieces.push({
+      x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * .5,
+      w: 6 + Math.random() * 8, c: colors[i % colors.length],
+      vy: 2 + Math.random() * 3, vx: -1.5 + Math.random() * 3, r: Math.random() * 6.28, vr: -.1 + Math.random() * .2
+    });
+    if (!running) { running = true; requestAnimationFrame(frame); }
+  }
+  function frame() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+      ctx.fillRect(-p.w / 2, -p.w / 2, p.w, p.w * 1.4); ctx.restore();
+    });
+    pieces = pieces.filter(function (p) { return p.y < canvas.height + 30; });
+    if (pieces.length) requestAnimationFrame(frame); else { running = false; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
