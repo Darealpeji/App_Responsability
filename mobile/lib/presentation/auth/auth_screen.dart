@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app.dart';
+import '../../core/theme.dart';
 import '../../data/api_client.dart';
 import '../../data/repositories.dart';
 
@@ -69,7 +70,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       const SizedBox(height: 8),
                       Text(
                         _isRegister ? 'Créer un compte famille' : 'Connexion',
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                        style: displayFont(fontSize: 22, color: marioRed),
+                        textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 20),
                       if (_isRegister)

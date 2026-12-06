@@ -37,7 +37,9 @@ class MissionsApp extends ConsumerWidget {
     return MaterialApp(
       title: 'Les missions du champion',
       debugShowCheckedModeBanner: false,
-      theme: appTheme,
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
+      themeMode: ThemeMode.system,
       home: boot.when(
         loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
         error: (_, __) => const AuthScreen(),
