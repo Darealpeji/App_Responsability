@@ -6,17 +6,11 @@ services:
     rootDir: backend
     buildCommand: npm install
     startCommand: npm start
-    disk:
-      name: data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
         value: "3000"
-      - key: DB_PATH
-        value: /data/missions.db
       - key: JWT_ACCESS_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET
