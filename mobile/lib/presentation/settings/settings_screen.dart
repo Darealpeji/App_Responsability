@@ -21,13 +21,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _kidName = TextEditingController();
   final _questName = TextEditingController();
   final _questWeeks = TextEditingController();
+  final List<TextEditingController> _taskCtrls = List.generate(7, (_) => TextEditingController());
   bool _saving = false;
+  bool _savingTasks = false;
 
   @override
   void dispose() {
     _kidName.dispose();
     _questName.dispose();
     _questWeeks.dispose();
+    for (final c in _taskCtrls) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -58,6 +63,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
       if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _saveTasks() async {
+    setState(() => _savingTasks = true);
+    try {
+      final names = _taskCtrls.map((c) => c.text.trim()).toList();
+      if (names.any((n) => n.isEmpty)) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Chaque responsabilité doit avoir un nom')));
+        return;
+      }
+      await ref.read(familyRepositoryProvider).updateSettings(taskNames: names);
+      ref.invalidate(familyProvider);
+      ref.invalidate(weekProvider(ref.read(selectedWeekProvider)));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Responsabilités enregistrées')));
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => _savingTasks = false);
     }
   }
 
@@ -101,6 +125,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           error: (e, _) => Center(child: Text('Erreur: $e')),
           data: (f) {
             _kidName.text = _kidName.text.isEmpty ? f.kidName : _kidName.text;
+            for (var i = 0; i < 7; i++) {
+              final name = i < f.taskNames.length ? f.taskNames[i] : '';
+              if (_taskCtrls[i].text.isEmpty) _taskCtrls[i].text = name;
+            }
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
               children: [
@@ -158,6 +186,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       SelectableText(
                         f.inviteCode,
                         style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 6, color: primaryDark),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                GameCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Text('📋', style: TextStyle(fontSize: 22)),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text('Responsabilités journalières', style: Theme.of(context).textTheme.titleLarge)),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      for (var i = 0; i < 7; i++) ...[
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: TextField(
+                            controller: _taskCtrls[i],
+                            decoration: InputDecoration(labelText: 'Jour ${i + 1}'),
+                          ),
+                        ),
+                      ],
+                      GameButton.secondary(
+                        label: _savingTasks ? '…' : 'Enregistrer les responsabilités',
+                        onPressed: _savingTasks ? null : _saveTasks,
+                        icon: const ArtIcon(Art.check, size: 20, color: Colors.white),
                       ),
                     ],
                   ),

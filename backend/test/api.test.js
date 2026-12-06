@@ -116,7 +116,7 @@ try {
   console.log("stats: +1€ et objectif Switch");
   const stats = await api("GET", "/api/stats", { token: maman.accessToken });
   check("maman voit aussi totalEuros=1 (synchro famille)", stats.data.totalEuros === 1);
-  check("quête Switch semée par défaut (goal 4, verrouillée)", stats.data.quests.some((q) => q.name.includes("Switch") && q.goalWeeks === 4 && q.unlocked === false));
+  check("aucune quête par défaut", Array.isArray(stats.data.quests) && stats.data.quests.length === 0);
   check("perfectWeeks=1", stats.data.perfectWeeks === 1);
   check("semaine courante parfaite", stats.data.currentWeek.perfect === true);
 
@@ -132,9 +132,20 @@ try {
   const qBad = await api("POST", "/api/quests", { token: papa.accessToken, body: { name: "", goalWeeks: 2 } });
   check("nom vide -> 400", qBad.status === 400);
   const qList = await api("GET", "/api/quests", { token: maman.accessToken });
-  check("maman voit la quête Switch par défaut + la perso", qList.status === 200 && qList.data.quests.length === 2);
+  check("maman voit la quête perso", qList.status === 200 && qList.data.quests.length === 1);
   const statsQ = await api("GET", "/api/stats", { token: papa.accessToken });
-  check("stats inclut les quêtes avec progression", statsQ.data.quests.length === 2 && statsQ.data.quests.every((q) => q.perfectWeeks === statsQ.data.perfectWeeks));
+  check("stats inclut la quête avec progression", statsQ.data.quests.length === 1 && statsQ.data.quests[0].perfectWeeks === statsQ.data.perfectWeeks);
+
+  console.log("responsabilités personnalisables");
+  const famT = await api("GET", "/api/family", { token: papa.accessToken });
+  check("7 noms de responsabilités par défaut", famT.data.taskNames.length === 7 && famT.data.taskNames[0] === "Mettre le couvert");
+  const custom = ["Mettre la table", "Débarrasser", "S'habiller", "Mettre la table", "Débarrasser", "Cuisiner", "Ranger"];
+  const updT = await api("PUT", "/api/family", { token: papa.accessToken, body: { taskNames: custom } });
+  check("PUT taskNames -> 200", updT.status === 200 && updT.data.taskNames[6] === "Ranger");
+  const weekT = await api("GET", `/api/weeks/${weekStart}`, { token: papa.accessToken });
+  check("la semaine affiche les noms personnalisés", weekT.data.tasks[6].task === "Ranger" && weekT.data.tasks[0].task === "Mettre la table");
+  const badT = await api("PUT", "/api/family", { token: papa.accessToken, body: { taskNames: ["a", "b"] } });
+  check("taskNames invalide (pas 7) -> 400", badT.status === 400);
 
   console.log("reset de semaine");
   const reset = await api("POST", `/api/weeks/${weekStart}/reset`, { token: papa.accessToken });

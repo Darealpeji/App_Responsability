@@ -33,6 +33,7 @@ class FamilyInfo {
   final String name;
   final String kidName;
   final String inviteCode;
+  final List<String> taskNames;
   final List<Member> members;
 
   FamilyInfo({
@@ -40,6 +41,7 @@ class FamilyInfo {
     required this.name,
     required this.kidName,
     required this.inviteCode,
+    required this.taskNames,
     required this.members,
   });
 
@@ -48,6 +50,7 @@ class FamilyInfo {
         name: json['name'] as String,
         kidName: json['kidName'] as String,
         inviteCode: json['inviteCode'] as String,
+        taskNames: ((json['taskNames'] as List?) ?? []).map((e) => e as String).toList(),
         members: (json['members'] as List)
             .map((m) => Member.fromJson(m as Map<String, dynamic>))
             .toList(),

@@ -55,9 +55,10 @@ class FamilyRepository {
 
   Future<FamilyInfo> getFamily() async => FamilyInfo.fromJson(await api.get('/api/family'));
 
-  Future<FamilyInfo> updateSettings({String? kidName}) async {
+  Future<FamilyInfo> updateSettings({String? kidName, List<String>? taskNames}) async {
     return FamilyInfo.fromJson(await api.put('/api/family', {
       if (kidName != null) 'kidName': kidName,
+      if (taskNames != null) 'taskNames': taskNames,
     }));
   }
 }

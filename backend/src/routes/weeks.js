@@ -10,13 +10,14 @@ router.use(requireAuth);
 
 const taskSchema = z.object({ done: z.boolean() });
 
-function serializeWeek(week) {
+function serializeWeek(week, taskNames) {
   const full = weekWithTasks(week);
+  const names = taskNames || TASKS.map((t) => t.task);
   const tasks = TASKS.map((t, i) => ({
     index: i,
     day: t.day,
     emoji: t.emoji,
-    task: t.task,
+    task: names[i] ?? t.task,
     done: full.tasks[i] ? !!full.tasks[i].done : false,
     updatedAt: full.tasks[i]?.updated_at ?? null,
   }));
@@ -28,6 +29,16 @@ function serializeWeek(week) {
     total: 7,
     tasks,
   };
+}
+
+function familyTaskNames(familyId) {
+  const f = db.prepare("SELECT task_names FROM families WHERE id = ?").get(familyId);
+  if (!f || !f.task_names) return null;
+  try {
+    return JSON.parse(f.task_names);
+  } catch {
+    return null;
+  }
 }
 
 function mustWeek(req) {
@@ -42,10 +53,11 @@ router.get("/", (req, res, next) => {
   try {
     const from = typeof req.query.from === "string" && isValidWeekStart(req.query.from) ? req.query.from : addDaysToWeek(weekKey(), -28 * 7);
     const to = typeof req.query.to === "string" && isValidWeekStart(req.query.to) ? req.query.to : weekKey();
+    const names = familyTaskNames(req.user.family_id);
     const rows = db
       .prepare("SELECT * FROM weeks WHERE family_id = ? AND week_start BETWEEN ? AND ? ORDER BY week_start DESC")
       .all(req.user.family_id, from, to);
-    res.json({ weeks: rows.map(serializeWeek) });
+    res.json({ weeks: rows.map((w) => serializeWeek(w, names)) });
   } catch (err) {
     next(err);
   }
@@ -55,7 +67,7 @@ router.get("/:weekStart", (req, res, next) => {
   try {
     const key = mustWeek(req);
     const week = getOrCreateWeek(req.user.family_id, key);
-    res.json(serializeWeek(week));
+    res.json(serializeWeek(week, familyTaskNames(req.user.family_id)));
   } catch (err) {
     next(err);
   }
@@ -84,7 +96,7 @@ router.put("/:weekStart/tasks/:index", (req, res, next) => {
       db.prepare("UPDATE weeks SET perfect_awarded = 0 WHERE id = ?").run(week.id);
     }
     const updated = db.prepare("SELECT * FROM weeks WHERE id = ?").get(week.id);
-    res.json({ ...serializeWeek(updated), justAwarded: awarded });
+    res.json({ ...serializeWeek(updated, familyTaskNames(req.user.family_id)), justAwarded: awarded });
   } catch (err) {
     next(err);
   }
@@ -98,7 +110,7 @@ router.post("/:weekStart/reset", (req, res, next) => {
     db.prepare("UPDATE weeks SET perfect_awarded = 0 WHERE id = ?").run(week.id);
     db.prepare("DELETE FROM rewards WHERE family_id = ? AND week_start = ?").run(req.user.family_id, key);
     const updated = db.prepare("SELECT * FROM weeks WHERE id = ?").get(week.id);
-    res.json(serializeWeek(updated));
+    res.json(serializeWeek(updated, familyTaskNames(req.user.family_id)));
   } catch (err) {
     next(err);
   }

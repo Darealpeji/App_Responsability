@@ -54,7 +54,6 @@ router.post("/register", limiter, (req, res, next) => {
         .prepare("INSERT INTO families (name, invite_code) VALUES (?, ?)")
         .run(`Famille de ${body.name}`, config.newInviteCode());
       family = db.prepare("SELECT * FROM families WHERE id = ?").get(info.lastInsertRowid);
-      db.prepare("INSERT INTO quests (family_id, name, goal_weeks) VALUES (?, '🎮 La Switch', 4)").run(family.id);
     }
     const hash = bcrypt.hashSync(body.password, 12);
     const info = db
