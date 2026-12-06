@@ -106,3 +106,19 @@ Après `flutter create --platforms android .` :
    cd mobile
    dart run flutter_launcher_icons
    ```
+
+
+## Version connectée (synchro entre les 2 portables) — déploiement gratuit
+
+Le backend se déploie en 1 clic sur **Render** (gratuit) grâce à `render.yaml` :
+
+1. Sur https://render.com → New → Blueprint → connecte ton dépôt GitHub `App_Responsability`
+2. Render détecte `render.yaml` → Deploy (Node + disque persistant 1 Go pour la base SQLite)
+3. Récupère l'URL publique, ex. `https://mission-champion-api.onrender.com`
+
+Puis rebuild l'APK connecté avec cette URL :
+```bash
+cd mobile
+flutter build apk --release --dart-define=API_BASE_URL=https://mission-champion-api.onrender.com
+```
+→ installe cet APK sur les 2 portables : synchro en temps réel, n'importe où.
