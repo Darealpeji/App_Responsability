@@ -41,7 +41,8 @@ class _ArtIconPainter extends CustomPainter {
         path.lineTo(p.dx, p.dy);
       }
     }
-    return path.close();
+    path.close();
+    return path;
   }
 
   @override
@@ -75,7 +76,7 @@ class _ArtIconPainter extends CustomPainter {
           ..moveTo(7, 4)
           ..lineTo(17, 4)
           ..lineTo(16, 11)
-          ..quadraticCurveTo(12, 14, 8, 11)
+          ..conicTo(12, 14, 8, 11, 1.0)
           ..close();
         canvas.drawPath(cup, fill);
         stroke.color = const Color(0xFFE0A800);
@@ -240,11 +241,11 @@ class _MeadowPainter extends CustomPainter {
     fill.color = cream;
     final path = Path()
       ..moveTo(w * 0.46, h)
-      ..quadraticCurveTo(w * 0.36, h * 0.72, w * 0.47, h * 0.52)
-      ..quadraticCurveTo(w * 0.56, h * 0.38, w * 0.5, h * 0.3)
+      ..conicTo(w * 0.36, h * 0.72, w * 0.47, h * 0.52, 1.0)
+      ..conicTo(w * 0.56, h * 0.38, w * 0.5, h * 0.3, 1.0)
       ..lineTo(w * 0.55, h * 0.3)
-      ..quadraticCurveTo(w * 0.63, h * 0.42, w * 0.56, h * 0.56)
-      ..quadraticCurveTo(w * 0.48, h * 0.76, w * 0.58, h)
+      ..conicTo(w * 0.63, h * 0.42, w * 0.56, h * 0.56, 1.0)
+      ..conicTo(w * 0.48, h * 0.76, w * 0.58, h, 1.0)
       ..close();
     canvas.drawPath(path, fill);
 

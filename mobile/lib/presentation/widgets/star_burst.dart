@@ -144,7 +144,8 @@ class _StarPainter extends CustomPainter {
         path.lineTo(p.dx, p.dy);
       }
     }
-    return path.close();
+    path.close();
+    return path;
   }
 
   @override
