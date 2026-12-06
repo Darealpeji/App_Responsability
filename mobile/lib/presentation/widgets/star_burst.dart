@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import 'illustrations.dart';
 
 class StarBurst extends StatefulWidget {
   const StarBurst({super.key});
@@ -87,7 +88,7 @@ class StarBurstState extends State<StarBurst> with SingleTickerProviderStateMixi
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('⭐', style: TextStyle(fontSize: 90, shadows: [Shadow(color: orange.withValues(alpha: 0.8), blurRadius: 30)])),
+                    const ArtIcon(Art.star, size: 96, color: energyYellow),
                     const SizedBox(height: 8),
                     Text('+1 € !', style: Theme.of(context).textTheme.displayLarge?.copyWith(color: energyYellow)),
                     const SizedBox(height: 4),

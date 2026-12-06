@@ -3,8 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app.dart';
+import '../../core/theme.dart';
 import '../../data/api_client.dart';
 import '../../data/repositories.dart';
+import '../widgets/game_button.dart';
+import '../widgets/game_card.dart';
+import '../widgets/illustrations.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -35,8 +39,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ref.invalidate(familyProvider);
       ref.invalidate(statsProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Réglages enregistrés')));
-        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Row(
+              children: [
+                ArtIcon(Art.check, size: 20, color: Colors.white),
+                SizedBox(width: 8),
+                Text('Réglages enregistrés'),
+              ],
+            ),
+            backgroundColor: successGreen,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
       }
     } on ApiException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
@@ -54,68 +69,109 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final family = ref.watch(familyProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Réglages famille')),
-      body: family.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Erreur: $e')),
-        data: (f) {
-          _kidName.text = _kidName.text.isEmpty ? f.kidName : _kidName.text;
-          _goal.text = _goal.text.isEmpty ? f.switchGoalWeeks.toString() : _goal.text;
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              TextField(
-                controller: _kidName,
-                decoration: const InputDecoration(labelText: "Prénom de l'enfant", border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _goal,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  labelText: 'Semaines parfaites pour débloquer la Switch',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              FilledButton(onPressed: _saving ? null : _save, child: const Text('Enregistrer')),
-              const SizedBox(height: 24),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.group_add),
-                  title: const Text("Code d'invitation (à donner à l'autre parent)"),
-                  subtitle: SelectableText(
-                    f.inviteCode,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: 4),
-                  ),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.copy),
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: f.inviteCode));
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Code copié')));
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: Column(
+      body: SafeArea(
+        child: family.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text('Erreur: $e')),
+          data: (f) {
+            _kidName.text = _kidName.text.isEmpty ? f.kidName : _kidName.text;
+            _goal.text = _goal.text.isEmpty ? f.switchGoalWeeks.toString() : _goal.text;
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              children: [
+                Row(
                   children: [
-                    const ListTile(title: Text('Membres de la famille', style: TextStyle(fontWeight: FontWeight.bold))),
-                    for (final m in f.members) ListTile(leading: const Icon(Icons.person), title: Text(m.name), subtitle: Text(m.email)),
+                    const ArtIcon(Art.gear, size: 30, color: primaryBlue),
+                    const SizedBox(width: 10),
+                    Text('Réglages famille', style: Theme.of(context).textTheme.displayLarge),
                   ],
                 ),
-              ),
-              const SizedBox(height: 24),
-              OutlinedButton.icon(
-                onPressed: _logout,
-                icon: const Icon(Icons.logout),
-                label: const Text('Se déconnecter'),
-              ),
-            ],
-          );
-        },
+                const SizedBox(height: 16),
+                GameCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Le champion', style: Theme.of(context).textTheme.titleLarge),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _kidName,
+                        decoration: const InputDecoration(labelText: "Prénom de l'enfant"),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _goal,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        decoration: const InputDecoration(
+                          labelText: 'Semaines parfaites pour débloquer la Switch',
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      GameButton(
+                        label: _saving ? '…' : 'Enregistrer',
+                        onPressed: _saving ? null : _save,
+                        icon: const ArtIcon(Art.check, size: 20, color: textDark),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                GameCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const ArtIcon(Art.sparkle, size: 22, color: energyYellow),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text("Code d'invitation (à donner à l'autre parent)", style: Theme.of(context).textTheme.titleMedium),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.copy),
+                            color: primaryBlue,
+                            onPressed: () {
+                              Clipboard.setData(ClipboardData(text: f.inviteCode));
+                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Code copié')));
+                            },
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      SelectableText(
+                        f.inviteCode,
+                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 6, color: primaryDark),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                GameCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Membres de la famille', style: Theme.of(context).textTheme.titleLarge),
+                      const SizedBox(height: 4),
+                      for (final m in f.members)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const CircleAvatar(child: Icon(Icons.person)),
+                          title: Text(m.name),
+                          subtitle: Text(m.email),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                GameButton.danger(
+                  label: 'Se déconnecter',
+                  onPressed: _logout,
+                  icon: const Icon(Icons.logout, color: Colors.white, size: 20),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

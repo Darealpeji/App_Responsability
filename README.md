@@ -88,3 +88,10 @@ flutter build apk --release --dart-define=API_BASE_URL=http://<IP_LAN_DU_PC>:300
 
 `index.html` à la racine fonctionne sans serveur (données stockées localement dans
 le navigateur) — pratique pour un test rapide sur tablette.
+
+## Mon Aventure (jeu d'aventure enfant)
+
+Le dossier [`mon-aventure/`](mon-aventure/) contient une application React Native + Expo
+entièrement originale appelée **Mon Aventure** : écran d'accueil illustré, mondes,
+carte des niveaux, récompenses, profil enfant et paramètres avec espace adulte protégé.
+Voir [`mon-aventure/README.md`](mon-aventure/README.md) pour l'installation et le lancement.

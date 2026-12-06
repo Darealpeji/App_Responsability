@@ -6,7 +6,7 @@ import 'data/api_client.dart';
 import 'data/models.dart';
 import 'data/repositories.dart';
 import 'presentation/auth/auth_screen.dart';
-import 'presentation/home/home_screen.dart';
+import 'presentation/shell/main_shell.dart';
 
 final bootstrapProvider = FutureProvider<UserSession?>((ref) async {
   final api = ref.watch(apiClientProvider);
@@ -43,7 +43,7 @@ class MissionsApp extends ConsumerWidget {
       home: boot.when(
         loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
         error: (_, __) => const AuthScreen(),
-        data: (session) => session == null ? const AuthScreen() : const HomeScreen(),
+        data: (session) => session == null ? const AuthScreen() : const MainShell(),
       ),
     );
   }

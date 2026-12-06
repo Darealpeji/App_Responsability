@@ -7,10 +7,14 @@ import '../../data/models.dart';
 import '../../data/repositories.dart';
 import '../settings/settings_screen.dart';
 import '../widgets/game_button.dart';
+import '../widgets/game_card.dart';
+import '../widgets/illustrations.dart';
 import '../widgets/star_burst.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key});
+  final VoidCallback? onOpenSettings;
+
+  const HomeScreen({super.key, this.onOpenSettings});
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -60,6 +64,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(-20, -8, -20, 0),
+                    child: const MeadowScene(height: 170),
+                  ),
                   Row(
                     children: [
                       Expanded(
@@ -67,9 +75,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             stats.when(
-                              data: (s) => Text('Bonjour ${s.kidName} ! 👋', style: Theme.of(context).textTheme.displayLarge),
-                              loading: () => Text('Mon Aventure', style: Theme.of(context).textTheme.displayLarge),
-                              error: (_, __) => Text('Mon Aventure', style: Theme.of(context).textTheme.displayLarge),
+                              data: (s) => Row(
+                                children: [
+                                  Flexible(child: Text('Bonjour ${s.kidName} !', style: Theme.of(context).textTheme.displayLarge)),
+                                  const SizedBox(width: 8),
+                                  const ArtIcon(Art.sparkle, size: 24, color: energyYellow),
+                                ],
+                              ),
+                              loading: () => Text('Missions du champion', style: Theme.of(context).textTheme.displayLarge),
+                              error: (_, __) => Text('Missions du champion', style: Theme.of(context).textTheme.displayLarge),
                             ),
                             Text('Prêt pour ta mission du jour ?', style: Theme.of(context).textTheme.bodyMedium),
                           ],
@@ -77,7 +91,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                       IconButton.filledTonal(
                         icon: const Icon(Icons.settings_outlined),
-                        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                        onPressed: () {
+                          if (widget.onOpenSettings != null) {
+                            widget.onOpenSettings!();
+                          } else {
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
+                          }
+                        },
                       ),
                     ],
                   ),
@@ -115,32 +135,44 @@ class _QuestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final unlocked = stats.switchUnlocked;
     final pct = (stats.perfectWeeks / stats.switchGoalWeeks).clamp(0.0, 1.0);
-    return Container(
-      decoration: BoxDecoration(
-        color: cream,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: shadowCard,
-      ),
-      padding: const EdgeInsets.all(18),
+    return GameCard(
+      color: cream,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(unlocked ? '🎮' : '🗺️', style: const TextStyle(fontSize: 30)),
+              ArtIcon(unlocked ? Art.gamepad : Art.lock, size: 32, color: unlocked ? lilac : gray),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(unlocked ? 'Switch débloquée !' : 'Quête : la Switch', style: Theme.of(context).textTheme.titleLarge),
               ),
-              Text('💰 ${stats.totalEuros} €', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: orange)),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const ArtIcon(Art.coin, size: 22, color: energyYellow),
+                  const SizedBox(width: 4),
+                  Text('${stats.totalEuros} €', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: orange)),
+                ],
+              ),
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            unlocked
-                ? 'Niveau terminé, bravo champion ! 🏆'
-                : '${stats.perfectWeeks}/${stats.switchGoalWeeks} semaines parfaites — encore ${stats.switchGoalWeeks - stats.perfectWeeks} !',
-            style: Theme.of(context).textTheme.bodyMedium,
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  unlocked
+                      ? 'Niveau terminé, bravo champion !'
+                      : '${stats.perfectWeeks}/${stats.switchGoalWeeks} semaines parfaites — encore ${stats.switchGoalWeeks - stats.perfectWeeks} !',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+              if (unlocked) ...[
+                const SizedBox(width: 6),
+                const ArtIcon(Art.trophy, size: 22, color: energyYellow),
+              ],
+            ],
           ),
           const SizedBox(height: 12),
           ClipRRect(
@@ -155,9 +187,23 @@ class _QuestCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              Text('Cette semaine : ${stats.currentDoneCount}/7 ⭐', style: Theme.of(context).textTheme.bodyMedium),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('Cette semaine : ${stats.currentDoneCount}/7 ', style: Theme.of(context).textTheme.bodyMedium),
+                  const ArtIcon(Art.star, size: 16, color: energyYellow),
+                ],
+              ),
               const Spacer(),
-              if (stats.perfectWeeks > 0) Text('🔥 ${stats.perfectWeeks} parfaite(s)', style: Theme.of(context).textTheme.bodyMedium),
+              if (stats.perfectWeeks > 0)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const ArtIcon(Art.flame, size: 18, color: orange),
+                    const SizedBox(width: 4),
+                    Text('${stats.perfectWeeks} parfaite(s)', style: Theme.of(context).textTheme.bodyMedium),
+                  ],
+                ),
             ],
           ),
         ],
@@ -240,10 +286,22 @@ class _WeekView extends StatelessWidget {
           itemBuilder: (context, i) => _DayCard(task: others[i], onToggle: () => onToggle(others[i])),
         ),
         const SizedBox(height: 12),
-        Text(
-          week.doneCount == 7 ? '⭐ Semaine parfaite ! +1 € ⭐' : '${week.doneCount}/7 missions validées',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(color: week.doneCount == 7 ? successGreen : null),
-        ),
+        week.doneCount == 7
+            ? Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const ArtIcon(Art.star, size: 20, color: energyYellow),
+                  const SizedBox(width: 6),
+                  Text('Semaine parfaite ! +1 €', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: successGreen)),
+                  const SizedBox(width: 6),
+                  const ArtIcon(Art.star, size: 20, color: energyYellow),
+                ],
+              )
+            : Text(
+                '${week.doneCount}/7 missions validées',
+                style: Theme.of(context).textTheme.titleMedium,
+                textAlign: TextAlign.center,
+              ),
       ],
     );
   }
@@ -294,7 +352,7 @@ class _TodayCard extends StatelessWidget {
           SizedBox(
             width: 120,
             child: GameButton.success(
-              label: done ? '✔ VALIDÉ !' : 'JE VALIDE !',
+              label: done ? 'VALIDÉ !' : 'JE VALIDE !',
               onPressed: onToggle,
               height: 56,
               fontSize: 15,

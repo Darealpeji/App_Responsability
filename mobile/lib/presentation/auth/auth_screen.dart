@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../data/api_client.dart';
 import '../../data/repositories.dart';
 import '../widgets/game_button.dart';
+import '../widgets/illustrations.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
@@ -71,11 +72,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('🗺️', style: TextStyle(fontSize: 52)),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Mon Aventure',
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: primaryBlue),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const ArtIcon(Art.sparkle, size: 26, color: energyYellow),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Missions du ',
+                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: primaryDark),
+                        ),
+                        Text(
+                          'champion',
+                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: primaryBlue),
+                        ),
+                        const SizedBox(width: 8),
+                        const ArtIcon(Art.star, size: 24, color: energyYellow),
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -113,6 +125,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     const SizedBox(height: 20),
                     GameButton(
                       label: _loading ? '…' : (_isRegister ? "C'est parti !" : 'Se connecter'),
+                      icon: const ArtIcon(Art.star, size: 20, color: textDark),
                       onPressed: _loading ? null : _submit,
                     ),
                     const SizedBox(height: 12),

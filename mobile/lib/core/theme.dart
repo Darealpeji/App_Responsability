@@ -11,6 +11,8 @@ const cream = Color(0xFFFFF9E6);
 const lilac = Color(0xFFB388FF);
 const orange = Color(0xFFFF9800);
 const gray = Color(0xFF6B7280);
+const textDark = Color(0xFF17365D);
+const locked = Color(0xFFC9D3DE);
 
 const darkBg = Color(0xFF081C33);
 const darkCard = Color(0xFF10365C);
@@ -47,7 +49,7 @@ ThemeData buildLightTheme() {
       surface: Colors.white,
       onSurface: primaryDark,
     ),
-    textTheme: _textTheme(primaryDark),
+    textTheme: _textTheme(textDark),
     cardTheme: CardThemeData(
       color: Colors.white,
       elevation: 0,
@@ -57,7 +59,7 @@ ThemeData buildLightTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: energyYellow,
-        foregroundColor: primaryDark,
+        foregroundColor: textDark,
         minimumSize: const Size.fromHeight(buttonMainHeight),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusButton)),
         textStyle: headingFont(fontSize: 18, fontWeight: FontWeight.w600),
@@ -93,7 +95,7 @@ ThemeData buildDarkTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: energyYellow,
-        foregroundColor: primaryDark,
+        foregroundColor: textDark,
         minimumSize: const Size.fromHeight(buttonMainHeight),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusButton)),
         textStyle: headingFont(fontSize: 18, fontWeight: FontWeight.w600),
