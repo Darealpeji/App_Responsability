@@ -22,8 +22,8 @@ class ApiClient {
     dio = Dio(
       BaseOptions(
         baseUrl: AppConfig.apiBaseUrl,
-        connectTimeout: const Duration(seconds: 60),
-        receiveTimeout: const Duration(seconds: 60),
+        connectTimeout: const Duration(seconds: 120),
+        receiveTimeout: const Duration(seconds: 120),
         headers: {'content-type': 'application/json'},
       ),
     );
@@ -95,6 +95,8 @@ class ApiClient {
   Future<bool> hasSession() async => (await storage.read(key: 'accessToken')) != null;
 
   Never _throw(DioException e) {
+    // ignore: avoid_print
+    print('API ERROR type=${e.type} message=${e.message} error=${e.error}');
     final data = e.response?.data;
     final message = data is Map && data['message'] is String ? data['message'] as String : 'Erreur réseau (${e.response?.statusCode ?? 'hors ligne'})';
     throw ApiException(e.response?.statusCode ?? 0, message);
