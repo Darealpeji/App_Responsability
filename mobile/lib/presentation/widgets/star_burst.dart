@@ -49,7 +49,7 @@ class StarBurstState extends State<StarBurst> with SingleTickerProviderStateMixi
 
   void burst({bool big = false}) {
     final rand = Random();
-    final colors = [coinYellow, coinOrange, marioRed, Colors.white, grassGreen];
+    final colors = [starYellow, const Color(0xFFFF9500), switchRed, Colors.white, successGreen];
     _stars.clear();
     final count = big ? 70 : 26;
     for (var i = 0; i < count; i++) {
@@ -87,11 +87,11 @@ class StarBurstState extends State<StarBurst> with SingleTickerProviderStateMixi
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('⭐', style: TextStyle(fontSize: 90, shadows: [Shadow(color: coinOrange.withValues(alpha: 0.8), blurRadius: 30)])),
+                    Text('⭐', style: TextStyle(fontSize: 90, shadows: [Shadow(color: const Color(0xFFFF9500).withValues(alpha: 0.8), blurRadius: 30)])),
                     const SizedBox(height: 8),
-                    Text('+1 € !', style: displayFont(fontSize: 40, color: coinYellow)),
+                    Text('+1 € !', style: Theme.of(context).textTheme.displayLarge?.copyWith(color: starYellow)),
                     const SizedBox(height: 4),
-                    Text('Semaine parfaite !', style: bodyFont(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
+                    Text('Semaine parfaite !', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white)),
                   ],
                 ),
               ),
@@ -123,7 +123,7 @@ class _StarPainter extends CustomPainter {
       final path = _starPath(pos, s.size * (0.6 + 0.4 * local));
       final fill = Paint()..color = s.color.withValues(alpha: alpha);
       final stroke = Paint()
-        ..color = coinOrange.withValues(alpha: alpha * 0.9)
+        ..color = const Color(0xFFFF9500).withValues(alpha: alpha * 0.9)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2;
       canvas.drawPath(path, fill);

@@ -35,59 +35,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final week = ref.watch(weekProvider(weekStart));
     final today = weekKeyOf(DateTime.now());
     final isCurrent = weekStart == today;
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final todayIndex = DateTime.now().weekday - 1;
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: stats.when(
-          data: (s) => Text('⭐ Missions de ${s.kidName}'),
-          loading: () => const Text('⭐ Missions du champion'),
-          error: (_, __) => const Text('⭐ Missions du champion'),
+          data: (s) => Text('Salut ${s.kidName} !'),
+          loading: () => const Text('Missions du champion'),
+          error: (_, __) => const Text('Missions du champion'),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.settings),
+            icon: const Icon(Icons.settings_outlined),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
           ),
         ],
       ),
       body: Stack(
         children: [
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: dark ? [nightNavy, const Color(0xFF1B2A4A)] : [skyLight, const Color(0xFF8ECAE6)],
-              ),
-            ),
-            child: SafeArea(
-              child: RefreshIndicator(
-                onRefresh: () async {
-                  ref.invalidate(statsProvider);
-                  ref.invalidate(weekProvider(weekStart));
-                },
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    stats.when(
-                      data: (s) => _StatsBar(stats: s),
-                      loading: () => const SizedBox.shrink(),
-                      error: (_, __) => const SizedBox.shrink(),
-                    ),
-                    const SizedBox(height: 12),
-                    if (stats.hasValue && stats.value!.switchUnlocked) _SwitchBanner(),
-                    _WeekNav(weekStart: weekStart, isCurrent: isCurrent),
-                    const SizedBox(height: 12),
-                    week.when(
-                      data: (w) => _WeekView(week: w, onToggle: (t) => _toggleTask(w, t)),
-                      loading: () => const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator())),
-                      error: (e, _) => Center(child: Text('Erreur: $e')),
-                    ),
-                  ],
+          RefreshIndicator(
+            onRefresh: () async {
+              ref.invalidate(statsProvider);
+              ref.invalidate(weekProvider(weekStart));
+            },
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              children: [
+                stats.when(
+                  data: (s) => _QuestCard(stats: s),
+                  loading: () => const SizedBox.shrink(),
+                  error: (_, __) => const SizedBox.shrink(),
                 ),
-              ),
+                const SizedBox(height: 16),
+                _WeekNav(weekStart: weekStart, isCurrent: isCurrent),
+                const SizedBox(height: 12),
+                week.when(
+                  data: (w) => _WeekView(week: w, isCurrent: isCurrent, todayIndex: todayIndex, onToggle: (t) => _toggleTask(w, t)),
+                  loading: () => const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator())),
+                  error: (e, _) => Center(child: Text('Erreur: $e')),
+                ),
+              ],
             ),
           ),
           StarBurst(key: _starKey),
@@ -97,68 +84,61 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-class _StatsBar extends StatelessWidget {
+class _QuestCard extends StatelessWidget {
   final Stats stats;
 
-  const _StatsBar({required this.stats});
+  const _QuestCard({required this.stats});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        _StatChip(emoji: '💰', value: '${stats.totalEuros} €', label: 'Trésor'),
-        const SizedBox(width: 8),
-        _StatChip(emoji: '⭐', value: '${stats.currentDoneCount}/7', label: 'Cette semaine'),
-        const SizedBox(width: 8),
-        _StatChip(emoji: '🏆', value: '${stats.perfectWeeks}/${stats.switchGoalWeeks}', label: 'Semaines parfaites'),
-      ],
-    );
-  }
-}
-
-class _StatChip extends StatelessWidget {
-  final String emoji;
-  final String value;
-  final String label;
-
-  const _StatChip({required this.emoji, required this.value, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-          child: Column(
-            children: [
-              Text(emoji, style: const TextStyle(fontSize: 22)),
-              Text(value, style: displayFont(fontSize: 17)),
-              Text(label, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
-            ],
-          ),
+    final unlocked = stats.switchUnlocked;
+    final pct = (stats.perfectWeeks / stats.switchGoalWeeks).clamp(0.0, 1.0);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(unlocked ? '🎮' : '🔒', style: const TextStyle(fontSize: 26)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    unlocked ? 'Switch débloquée !' : 'Quête : la Switch',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                Text('${stats.totalEuros} €', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: starYellow)),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              unlocked
+                  ? 'Niveau terminé, bravo champion !'
+                  : '${stats.perfectWeeks}/${stats.switchGoalWeeks} semaines parfaites — encore ${stats.switchGoalWeeks - stats.perfectWeeks} !',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: pct,
+                minHeight: 14,
+                backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                valueColor: AlwaysStoppedAnimation<Color>(unlocked ? successGreen : switchRed),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Text('Cette semaine : ${stats.currentDoneCount}/7', style: Theme.of(context).textTheme.bodyMedium),
+                const Spacer(),
+                if (stats.perfectWeeks > 0) Text('🔥 ${stats.perfectWeeks} semaine(s) parfaite(s)', style: Theme.of(context).textTheme.bodyMedium),
+              ],
+            ),
+          ],
         ),
-      ),
-    );
-  }
-}
-
-class _SwitchBanner extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [coinYellow, coinOrange]),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: marioRed, width: 3),
-        boxShadow: [BoxShadow(color: coinOrange.withValues(alpha: 0.5), blurRadius: 16, offset: const Offset(0, 4))],
-      ),
-      child: Text(
-        '🎮 NIVEAU TERMINÉ ! Droit de jouer à la Switch !',
-        textAlign: TextAlign.center,
-        style: displayFont(fontSize: 18, color: nightNavy),
       ),
     );
   }
@@ -175,14 +155,14 @@ class _WeekNav extends ConsumerWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        IconButton.filled(
+        IconButton.filledTonal(
           icon: const Icon(Icons.chevron_left),
           onPressed: () => ref.read(selectedWeekProvider.notifier).state = addDaysToWeek(weekStart, -7),
         ),
         const SizedBox(width: 8),
-        Text(weekLabel(weekStart), style: displayFont(fontSize: 14)),
+        Text(weekLabel(weekStart), style: Theme.of(context).textTheme.bodyLarge),
         const SizedBox(width: 8),
-        IconButton.filled(
+        IconButton.filledTonal(
           icon: const Icon(Icons.chevron_right),
           onPressed: isCurrent ? null : () => ref.read(selectedWeekProvider.notifier).state = addDaysToWeek(weekStart, 7),
         ),
@@ -193,37 +173,31 @@ class _WeekNav extends ConsumerWidget {
 
 class _WeekView extends StatelessWidget {
   final Week week;
+  final bool isCurrent;
+  final int todayIndex;
   final void Function(WeekTask) onToggle;
 
-  const _WeekView({required this.week, required this.onToggle});
+  const _WeekView({required this.week, required this.isCurrent, required this.todayIndex, required this.onToggle});
 
   @override
   Widget build(BuildContext context) {
     final pct = week.doneCount / 7;
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: grassGreen, width: 3),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-              value: pct,
-              minHeight: 22,
-              backgroundColor: Colors.grey.shade300,
-              valueColor: const AlwaysStoppedAnimation<Color>(grassGreen),
-            ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: LinearProgressIndicator(
+            value: pct,
+            minHeight: 10,
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+            valueColor: AlwaysStoppedAnimation<Color>(week.doneCount == 7 ? successGreen : switchRed),
           ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Text(
-            week.doneCount == 7 ? '⭐ SEMAINE PARFAITE ! +1 € ⭐' : '${week.doneCount}/7 missions validées',
-            style: displayFont(fontSize: 15, color: week.doneCount == 7 ? grassGreen : null),
+            week.doneCount == 7 ? 'Semaine parfaite ! +1 € ⭐' : '${week.doneCount}/7 missions validées',
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: week.doneCount == 7 ? successGreen : null),
           ),
         ),
         LayoutBuilder(
@@ -234,14 +208,15 @@ class _WeekView extends StatelessWidget {
               physics: const NeverScrollableScrollPhysics(),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: crossAxisCount,
-                mainAxisSpacing: 14,
-                crossAxisSpacing: 14,
-                mainAxisExtent: 210,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                mainAxisExtent: 150,
               ),
               itemCount: week.tasks.length,
               itemBuilder: (context, i) {
                 final t = week.tasks[i];
-                return _TaskCard(task: t, onToggle: () => onToggle(t));
+                final isToday = isCurrent && i == todayIndex;
+                return _TaskCard(task: t, isToday: isToday, onToggle: () => onToggle(t));
               },
             );
           },
@@ -251,60 +226,79 @@ class _WeekView extends StatelessWidget {
   }
 }
 
-class _TaskCard extends StatelessWidget {
+class _TaskCard extends StatefulWidget {
   final WeekTask task;
+  final bool isToday;
   final VoidCallback onToggle;
 
-  const _TaskCard({required this.task, required this.onToggle});
+  const _TaskCard({required this.task, required this.isToday, required this.onToggle});
+
+  @override
+  State<_TaskCard> createState() => _TaskCardState();
+}
+
+class _TaskCardState extends State<_TaskCard> with SingleTickerProviderStateMixin {
+  late final AnimationController _tap = AnimationController(vsync: this, duration: const Duration(milliseconds: 120));
+
+  @override
+  void dispose() {
+    _tap.dispose();
+    super.dispose();
+  }
+
+  void _onTap() {
+    _tap.forward().then((_) => _tap.reverse());
+    widget.onToggle();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final done = task.done;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Card(
-      color: done ? (dark ? const Color(0xFF14532D) : const Color(0xFFD8F3DC)) : null,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: done ? grassGreen : (dark ? coinYellow : marioBlue), width: 3),
-      ),
-      child: Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
+    final done = widget.task.done;
+    return ScaleTransition(
+      scale: Tween(begin: 1.0, end: 0.94).animate(CurvedAnimation(parent: _tap, curve: Curves.easeOut)),
+      child: Card(
+        color: done ? Theme.of(context).colorScheme.surface.withValues(alpha: 1) : null,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: widget.isToday && !done
+              ? const BorderSide(color: switchRed, width: 2.5)
+              : BorderSide.none,
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: _onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: dark ? coinYellow : marioRed,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(task.day.toUpperCase(), style: displayFont(fontSize: 13, color: dark ? nightNavy : Colors.white)),
+                Row(
+                  children: [
+                    if (widget.isToday)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(color: switchRed, borderRadius: BorderRadius.circular(999)),
+                        child: const Text('MISSION DU JOUR', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white)),
+                      )
+                    else
+                      Text(widget.task.day, style: Theme.of(context).textTheme.bodyMedium),
+                    const Spacer(),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 250),
+                      child: done
+                          ? const CircleAvatar(radius: 14, backgroundColor: successGreen, child: Icon(Icons.check, color: Colors.white, size: 18))
+                          : CircleAvatar(radius: 14, backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest, child: const Icon(Icons.star_outline, size: 18)),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 6),
-                Text(task.emoji, style: const TextStyle(fontSize: 40)),
-                const SizedBox(height: 4),
-                Text(task.task, textAlign: TextAlign.center, style: bodyFont(fontSize: 16, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 10),
-                FilledButton(
-                  onPressed: onToggle,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: done ? grassGreen : marioRed,
-                    foregroundColor: Colors.white,
-                  ),
-                  child: Text(done ? '✔ VALIDÉ !' : 'À FAIRE !'),
-                ),
+                const Spacer(),
+                Center(child: Text(widget.task.emoji, style: const TextStyle(fontSize: 38))),
+                const Spacer(),
+                Text(widget.task.task, style: Theme.of(context).textTheme.bodyLarge),
               ],
             ),
           ),
-          if (done)
-            const Positioned(
-              top: 8,
-              right: 10,
-              child: Text('⭐', style: TextStyle(fontSize: 26)),
-            ),
-        ],
+        ),
       ),
     );
   }

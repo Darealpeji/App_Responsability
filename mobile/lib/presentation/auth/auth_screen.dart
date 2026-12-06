@@ -70,7 +70,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       const SizedBox(height: 8),
                       Text(
                         _isRegister ? 'Créer un compte famille' : 'Connexion',
-                        style: displayFont(fontSize: 22, color: marioRed),
+                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: switchRed),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 20),

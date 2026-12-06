@@ -1,110 +1,95 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-const marioRed = Color(0xFFE52521);
-const marioBlue = Color(0xFF049CD8);
-const coinYellow = Color(0xFFFCB414);
-const coinOrange = Color(0xFFFB8500);
-const grassGreen = Color(0xFF43B047);
-const skyLight = Color(0xFFBDE0FE);
-const nightNavy = Color(0xFF0F1B33);
-const nightCard = Color(0xFF1B2A4A);
+const switchRed = Color(0xFFE60012);
+const bgLight = Color(0xFFF5F5F7);
+const bgDark = Color(0xFF000000);
+const cardDark = Color(0xFF2C2C2E);
+const inkLight = Color(0xFF1C1C1E);
+const successGreen = Color(0xFF34C759);
+const starYellow = Color(0xFFFFCC00);
 
-final displayFont = GoogleFonts.bungee;
-final bodyFont = GoogleFonts.baloo2;
+final baseFont = GoogleFonts.nunito;
+
+TextTheme _textTheme(Color textColor) {
+  return baseFont()
+      .copyWith(
+        displayLarge: baseFont(fontSize: 34, fontWeight: FontWeight.w900, color: textColor),
+        headlineMedium: baseFont(fontSize: 24, fontWeight: FontWeight.w900, color: textColor),
+        titleLarge: baseFont(fontSize: 19, fontWeight: FontWeight.w900, color: textColor),
+        bodyLarge: baseFont(fontSize: 16, fontWeight: FontWeight.w700, color: textColor),
+        bodyMedium: baseFont(fontSize: 14, fontWeight: FontWeight.w600, color: textColor.withValues(alpha: 0.65)),
+        labelLarge: baseFont(fontSize: 15, fontWeight: FontWeight.w900, color: textColor),
+      )
+      .apply(bodyColor: textColor, displayColor: textColor);
+}
 
 ThemeData buildLightTheme() {
-  final scheme = ColorScheme.fromSeed(seedColor: marioBlue, brightness: Brightness.light);
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
-    colorScheme: scheme.copyWith(
-      primary: marioRed,
-      secondary: coinYellow,
-      surface: Colors.white,
-      onSurface: const Color(0xFF1E2A4A),
-    ),
-    scaffoldBackgroundColor: skyLight,
-    textTheme: bodyFont().apply(bodyColor: const Color(0xFF1E2A4A)),
-    appBarTheme: AppBarTheme(
-      backgroundColor: marioRed,
-      foregroundColor: Colors.white,
-      titleTextStyle: displayFont(fontSize: 20, color: Colors.white),
+    scaffoldBackgroundColor: bgLight,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: switchRed,
+      brightness: Brightness.light,
+    ).copyWith(surface: Colors.white, onSurface: inkLight, primary: switchRed),
+    textTheme: _textTheme(inkLight),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Colors.transparent,
+      foregroundColor: inkLight,
       elevation: 0,
+      centerTitle: false,
+      titleTextStyle: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: inkLight),
     ),
     cardTheme: CardThemeData(
       color: Colors.white,
-      elevation: 6,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: marioBlue, width: 3),
-      ),
+      elevation: 0,
+      shadowColor: Colors.black.withValues(alpha: 0.08),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: marioBlue,
+        backgroundColor: switchRed,
         foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 15),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-        textStyle: displayFont(fontSize: 16),
-        elevation: 4,
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
       ),
     ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: Colors.white,
-        side: const BorderSide(color: Colors.white, width: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-      ),
-    ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: grassGreen),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: switchRed),
   );
 }
 
 ThemeData buildDarkTheme() {
-  final scheme = ColorScheme.fromSeed(seedColor: marioBlue, brightness: Brightness.dark);
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
-    colorScheme: scheme.copyWith(
-      primary: coinYellow,
-      secondary: marioBlue,
-      surface: nightCard,
-      onSurface: Colors.white,
-    ),
-    scaffoldBackgroundColor: nightNavy,
-    textTheme: bodyFont().apply(bodyColor: Colors.white),
-    appBarTheme: AppBarTheme(
-      backgroundColor: nightCard,
-      foregroundColor: coinYellow,
-      titleTextStyle: displayFont(fontSize: 20, color: coinYellow),
+    scaffoldBackgroundColor: bgDark,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: switchRed,
+      brightness: Brightness.dark,
+    ).copyWith(surface: cardDark, onSurface: Colors.white, primary: switchRed),
+    textTheme: _textTheme(Colors.white),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Colors.transparent,
+      foregroundColor: Colors.white,
       elevation: 0,
+      titleTextStyle: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white),
     ),
     cardTheme: CardThemeData(
-      color: nightCard,
-      elevation: 6,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: coinYellow, width: 3),
-      ),
+      color: cardDark,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: coinYellow,
-        foregroundColor: nightNavy,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        backgroundColor: switchRed,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 15),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-        textStyle: displayFont(fontSize: 16),
-        elevation: 4,
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
       ),
     ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: coinYellow,
-        side: const BorderSide(color: coinYellow, width: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-      ),
-    ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: coinYellow),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: switchRed),
   );
 }
