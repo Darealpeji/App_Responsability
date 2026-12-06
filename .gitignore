@@ -1,0 +1,8 @@
+node_modules/
+backend/data/
+*.db
+*.db-wal
+*.db-shm
+mobile/build/
+mobile/.dart_tool/
+.env
