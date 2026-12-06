@@ -1,62 +1,75 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-const switchRed = Color(0xFFE60012);
-const bgLight = Color(0xFFF5F5F7);
-const bgDark = Color(0xFF000000);
-const cardDark = Color(0xFF2C2C2E);
-const inkLight = Color(0xFF1C1C1E);
-const successGreen = Color(0xFF34C759);
-const starYellow = Color(0xFFFFCC00);
+const primaryBlue = Color(0xFF00B6ED);
+const primaryDark = Color(0xFF004D99);
+const energyYellow = Color(0xFFFFC629);
+const adventureRed = Color(0xFFFF4D4D);
+const successGreen = Color(0xFF4CAF50);
+const skyColor = Color(0xFFE6F7FF);
+const cream = Color(0xFFFFF9E6);
+const lilac = Color(0xFFB388FF);
+const orange = Color(0xFFFF9800);
+const gray = Color(0xFF6B7280);
 
-final baseFont = GoogleFonts.nunito;
+const darkBg = Color(0xFF081C33);
+const darkCard = Color(0xFF10365C);
+const darkBg2 = Color(0xFF0D2B4F);
+
+const radiusButton = 20.0;
+const radiusCard = 24.0;
+const buttonMainHeight = 64.0;
+const shadowCard = [BoxShadow(color: Color.fromRGBO(0, 50, 100, 0.12), blurRadius: 14, offset: Offset(0, 5))];
+
+final headingFont = GoogleFonts.fredoka;
+final textFont = GoogleFonts.nunito;
 
 TextTheme _textTheme(Color textColor) {
-  return baseFont()
-      .copyWith(
-        displayLarge: baseFont(fontSize: 34, fontWeight: FontWeight.w900, color: textColor),
-        headlineMedium: baseFont(fontSize: 24, fontWeight: FontWeight.w900, color: textColor),
-        titleLarge: baseFont(fontSize: 19, fontWeight: FontWeight.w900, color: textColor),
-        bodyLarge: baseFont(fontSize: 16, fontWeight: FontWeight.w700, color: textColor),
-        bodyMedium: baseFont(fontSize: 14, fontWeight: FontWeight.w600, color: textColor.withValues(alpha: 0.65)),
-        labelLarge: baseFont(fontSize: 15, fontWeight: FontWeight.w900, color: textColor),
-      )
-      .apply(bodyColor: textColor, displayColor: textColor);
+  return TextTheme(
+    displayLarge: headingFont(fontSize: 32, fontWeight: FontWeight.w600, color: textColor),
+    headlineMedium: headingFont(fontSize: 26, fontWeight: FontWeight.w600, color: textColor),
+    titleLarge: headingFont(fontSize: 20, fontWeight: FontWeight.w600, color: textColor),
+    titleMedium: headingFont(fontSize: 17, fontWeight: FontWeight.w600, color: textColor),
+    bodyLarge: textFont(fontSize: 16, fontWeight: FontWeight.w700, color: textColor),
+    bodyMedium: textFont(fontSize: 14, fontWeight: FontWeight.w600, color: textColor.withValues(alpha: 0.7)),
+    labelLarge: headingFont(fontSize: 16, fontWeight: FontWeight.w600, color: textColor),
+  );
 }
 
 ThemeData buildLightTheme() {
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
-    scaffoldBackgroundColor: bgLight,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: switchRed,
-      brightness: Brightness.light,
-    ).copyWith(surface: Colors.white, onSurface: inkLight, primary: switchRed),
-    textTheme: _textTheme(inkLight),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.transparent,
-      foregroundColor: inkLight,
-      elevation: 0,
-      centerTitle: false,
-      titleTextStyle: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: inkLight),
+    scaffoldBackgroundColor: skyColor,
+    colorScheme: ColorScheme.fromSeed(seedColor: primaryBlue, brightness: Brightness.light).copyWith(
+      primary: primaryBlue,
+      secondary: energyYellow,
+      surface: Colors.white,
+      onSurface: primaryDark,
     ),
+    textTheme: _textTheme(primaryDark),
     cardTheme: CardThemeData(
       color: Colors.white,
       elevation: 0,
-      shadowColor: Colors.black.withValues(alpha: 0.08),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shadowColor: const Color.fromRGBO(0, 50, 100, 0.12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusCard)),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: switchRed,
-        foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 15),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+        backgroundColor: energyYellow,
+        foregroundColor: primaryDark,
+        minimumSize: const Size.fromHeight(buttonMainHeight),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusButton)),
+        textStyle: headingFont(fontSize: 18, fontWeight: FontWeight.w600),
       ),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: switchRed),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+    ),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: energyYellow),
   );
 }
 
@@ -64,32 +77,34 @@ ThemeData buildDarkTheme() {
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
-    scaffoldBackgroundColor: bgDark,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: switchRed,
-      brightness: Brightness.dark,
-    ).copyWith(surface: cardDark, onSurface: Colors.white, primary: switchRed),
-    textTheme: _textTheme(Colors.white),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.transparent,
-      foregroundColor: Colors.white,
-      elevation: 0,
-      titleTextStyle: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white),
+    scaffoldBackgroundColor: darkBg,
+    colorScheme: ColorScheme.fromSeed(seedColor: primaryBlue, brightness: Brightness.dark).copyWith(
+      primary: primaryBlue,
+      secondary: energyYellow,
+      surface: darkCard,
+      onSurface: Colors.white,
     ),
+    textTheme: _textTheme(Colors.white),
     cardTheme: CardThemeData(
-      color: cardDark,
+      color: darkCard,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusCard)),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: switchRed,
-        foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 15),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+        backgroundColor: energyYellow,
+        foregroundColor: primaryDark,
+        minimumSize: const Size.fromHeight(buttonMainHeight),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusButton)),
+        textStyle: headingFont(fontSize: 18, fontWeight: FontWeight.w600),
       ),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: switchRed),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: darkCard,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+    ),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: energyYellow),
   );
 }

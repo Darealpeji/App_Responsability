@@ -5,6 +5,7 @@ import '../../app.dart';
 import '../../core/theme.dart';
 import '../../data/api_client.dart';
 import '../../data/repositories.dart';
+import '../widgets/game_button.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
@@ -46,81 +47,83 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF1E2A4A), Color(0xFF3A506B)],
+            colors: dark ? [darkBg, darkBg2] : [skyColor, Colors.white],
           ),
         ),
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
-              child: Card(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text('⭐', style: TextStyle(fontSize: 48)),
-                      const SizedBox(height: 8),
-                      Text(
-                        _isRegister ? 'Créer un compte famille' : 'Connexion',
-                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: switchRed),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 20),
-                      if (_isRegister)
-                        TextField(
-                          controller: _name,
-                          decoration: const InputDecoration(labelText: 'Ton prénom', border: OutlineInputBorder()),
-                        ),
-                      if (_isRegister) const SizedBox(height: 12),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: shadowCard,
+                ),
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('🗺️', style: TextStyle(fontSize: 52)),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Mon Aventure',
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: primaryBlue),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _isRegister ? 'Crée ta famille' : 'Reprends ton aventure',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 20),
+                    if (_isRegister)
                       TextField(
-                        controller: _email,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder()),
+                        controller: _name,
+                        decoration: const InputDecoration(labelText: 'Ton prénom'),
                       ),
+                    if (_isRegister) const SizedBox(height: 12),
+                    TextField(
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(labelText: 'Email'),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _password,
+                      obscureText: true,
+                      decoration: const InputDecoration(labelText: 'Mot de passe (8 caractères min.)'),
+                    ),
+                    if (_isRegister) const SizedBox(height: 12),
+                    if (_isRegister)
+                      TextField(
+                        controller: _invite,
+                        decoration: const InputDecoration(labelText: "Code d'invitation (si ta famille existe déjà)"),
+                      ),
+                    if (_error != null) ...[
                       const SizedBox(height: 12),
-                      TextField(
-                        controller: _password,
-                        obscureText: true,
-                        decoration: const InputDecoration(labelText: 'Mot de passe (8 caractères min.)', border: OutlineInputBorder()),
-                      ),
-                      if (_isRegister) const SizedBox(height: 12),
-                      if (_isRegister)
-                        TextField(
-                          controller: _invite,
-                          decoration: const InputDecoration(
-                            labelText: "Code d'invitation (si ta famille existe déjà)",
-                            border: OutlineInputBorder(),
-                          ),
-                        ),
-                      if (_error != null) ...[
-                        const SizedBox(height: 12),
-                        Text(_error!, style: const TextStyle(color: Colors.red)),
-                      ],
-                      const SizedBox(height: 20),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: _loading ? null : _submit,
-                          child: _loading
-                              ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                              : Text(_isRegister ? "S'inscrire" : 'Se connecter'),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: () => setState(() => _isRegister = !_isRegister),
-                        child: Text(_isRegister ? 'Déjà un compte ? Se connecter' : 'Pas encore de compte ? Créer la famille'),
-                      ),
+                      Text(_error!, style: const TextStyle(color: adventureRed, fontWeight: FontWeight.w700)),
                     ],
-                  ),
+                    const SizedBox(height: 20),
+                    GameButton(
+                      label: _loading ? '…' : (_isRegister ? "C'est parti !" : 'Se connecter'),
+                      onPressed: _loading ? null : _submit,
+                    ),
+                    const SizedBox(height: 12),
+                    TextButton(
+                      onPressed: () => setState(() => _isRegister = !_isRegister),
+                      child: Text(
+                        _isRegister ? 'Déjà un compte ? Se connecter' : 'Pas encore de compte ? Créer la famille',
+                        style: const TextStyle(color: primaryBlue, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
