@@ -50,7 +50,7 @@ class StarBurstState extends State<StarBurst> with SingleTickerProviderStateMixi
 
   void burst({bool big = false}) {
     final rand = Random();
-    final colors = [energyYellow, orange, adventureRed, Colors.white, successGreen];
+    final colors = [energyYellow, orange, adventureRed, lilac, successGreen];
     _stars.clear();
     final count = big ? 70 : 26;
     for (var i = 0; i < count; i++) {
@@ -90,9 +90,14 @@ class StarBurstState extends State<StarBurst> with SingleTickerProviderStateMixi
                   children: [
                     const ArtIcon(Art.star, size: 96, color: energyYellow),
                     const SizedBox(height: 8),
-                    Text('+1 € !', style: Theme.of(context).textTheme.displayLarge?.copyWith(color: energyYellow)),
+                    Text('+1 € !', style: Theme.of(context).textTheme.displayLarge?.copyWith(color: orange)),
                     const SizedBox(height: 4),
-                    Text('Semaine parfaite !', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white)),
+                    Text(
+                      'Semaine parfaite !',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: Theme.of(context).brightness == Brightness.dark ? Colors.white : textDark,
+                      ),
+                    ),
                   ],
                 ),
               ),

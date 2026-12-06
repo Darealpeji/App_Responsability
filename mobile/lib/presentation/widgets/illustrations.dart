@@ -5,7 +5,23 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 
 /// Icônes vectorielles originales dessinées au doigt (équivalent Flutter des SVG de Mon Aventure).
-enum Art { star, sparkle, trophy, coin, lock, flame, gamepad, check, home, gear }
+enum Art { star, sparkle, trophy, coin, lock, flame, gamepad, check, home, gear, flag, plate, shirt, chef, broom }
+
+/// Associe l'emoji d'une tâche (donnée backend) à une icône dessinée originale.
+Art taskArtFor(String emoji) {
+  switch (emoji) {
+    case '\u{1F37D}': // couverts
+      return Art.plate;
+    case '\u{1F454}': // habillage
+      return Art.shirt;
+    case '\u{1F468}\u{200D}\u{1F373}': // cuisine
+      return Art.chef;
+    case '\u{1F9F8}': // rangement
+      return Art.broom;
+    default:
+      return Art.sparkle;
+  }
+}
 
 class ArtIcon extends StatelessWidget {
   final Art art;
@@ -29,7 +45,7 @@ class _ArtIconPainter extends CustomPainter {
 
   _ArtIconPainter(this.art, this.color);
 
-  static Path _starPath(Offset c, double r, {int points = 5, double inner = 0.45}) {
+  static Path starPath(Offset c, double r, {int points = 5, double inner = 0.45}) {
     final path = Path();
     for (var i = 0; i < points * 2; i++) {
       final rr = i.isEven ? r : r * inner;
@@ -60,15 +76,14 @@ class _ArtIconPainter extends CustomPainter {
     switch (art) {
       case Art.star:
         fill.color = color ?? energyYellow;
-        stroke.color = color ?? energyYellow;
-        canvas.drawPath(_starPath(const Offset(12, 12.5), 9), fill);
+        canvas.drawPath(starPath(const Offset(12, 12.5), 9), fill);
         stroke.color = const Color(0xFFE0A800);
-        canvas.drawPath(_starPath(const Offset(12, 12.5), 9), stroke);
+        canvas.drawPath(starPath(const Offset(12, 12.5), 9), stroke);
       case Art.sparkle:
         fill.color = color ?? energyYellow;
-        canvas.drawPath(_starPath(const Offset(10, 10), 7, points: 4, inner: 0.35), fill);
+        canvas.drawPath(starPath(const Offset(10, 10), 7, points: 4, inner: 0.35), fill);
         fill.color = (color ?? energyYellow).withValues(alpha: 0.7);
-        canvas.drawPath(_starPath(const Offset(18.5, 18), 3.6, points: 4, inner: 0.35), fill);
+        canvas.drawPath(starPath(const Offset(18.5, 18), 3.6, points: 4, inner: 0.35), fill);
       case Art.trophy:
         fill.color = color ?? energyYellow;
         stroke.color = color ?? energyYellow;
@@ -80,7 +95,6 @@ class _ArtIconPainter extends CustomPainter {
           ..close();
         canvas.drawPath(cup, fill);
         stroke.color = const Color(0xFFE0A800);
-        stroke.strokeWidth = 1.6;
         canvas.drawArc(const Rect.fromLTWH(3.5, 5, 4.5, 5), pi * 0.9, pi * 1.1, false, stroke);
         canvas.drawArc(const Rect.fromLTWH(16, 5, 4.5, 5), -pi * 0.1, pi * 0.2, false, stroke);
         fill.color = color ?? energyYellow;
@@ -167,6 +181,84 @@ class _ArtIconPainter extends CustomPainter {
         canvas.drawCircle(const Offset(12, 12), 7.2, fill);
         fill.color = Colors.white;
         canvas.drawCircle(const Offset(12, 12), 3, fill);
+      case Art.flag:
+        // drapeau à damier original (motif générique)
+        stroke.color = color ?? textDark;
+        stroke.strokeWidth = 2;
+        canvas.drawLine(const Offset(6, 21), const Offset(6, 3), stroke);
+        final cols = 4;
+        final rows = 3;
+        final cw = 13.0 / cols;
+        final ch = 9.0 / rows;
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < cols; c++) {
+            fill.color = (r + c) % 2 == 0 ? (color ?? textDark) : Colors.white;
+            canvas.drawRect(Rect.fromLTWH(6 + c * cw, 3 + r * ch, cw, ch), fill);
+          }
+        }
+        stroke.color = (color ?? textDark).withValues(alpha: 0.5);
+        stroke.strokeWidth = 0.8;
+        canvas.drawRect(const Rect.fromLTWH(6, 3, 13, 9), stroke);
+      case Art.plate:
+        fill.color = Colors.white;
+        stroke.color = color ?? gray;
+        canvas.drawCircle(const Offset(12, 12), 8.5, fill);
+        canvas.drawCircle(const Offset(12, 12), 8.5, stroke);
+        canvas.drawCircle(const Offset(12, 12), 5, stroke);
+        // couverts
+        stroke.strokeWidth = 1.6;
+        canvas.drawLine(const Offset(2.5, 7), const Offset(2.5, 17), stroke);
+        canvas.drawLine(const Offset(4.5, 7), const Offset(4.5, 11), stroke);
+        canvas.drawLine(const Offset(2.5, 7), const Offset(4.5, 7), stroke);
+        canvas.drawLine(const Offset(21, 7), const Offset(21, 17), stroke);
+      case Art.shirt:
+        fill.color = color ?? primaryBlue;
+        final shirt = Path()
+          ..moveTo(9, 4)
+          ..lineTo(4, 7)
+          ..lineTo(6, 10)
+          ..lineTo(8, 8.6)
+          ..lineTo(8, 20)
+          ..lineTo(16, 20)
+          ..lineTo(16, 8.6)
+          ..lineTo(18, 10)
+          ..lineTo(20, 7)
+          ..lineTo(15, 4)
+          ..conicTo(12, 6.5, 9, 4, 1.0)
+          ..close();
+        canvas.drawPath(shirt, fill);
+      case Art.chef:
+        fill.color = Colors.white;
+        stroke.color = color ?? gray;
+        stroke.strokeWidth = 1.6;
+        final hat = Path()
+          ..moveTo(7, 13)
+          ..conicTo(4, 13, 4, 9, 1.0)
+          ..conicTo(4, 5.5, 8, 5, 1.0)
+          ..conicTo(9, 2.5, 15, 2.5, 1.0)
+          ..conicTo(20, 5, 20, 9, 1.0)
+          ..conicTo(20, 13, 17, 13, 1.0)
+          ..close();
+        canvas.drawPath(hat, fill);
+        canvas.drawPath(hat, stroke);
+        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(7, 14, 10, 4), const Radius.circular(1.5)), fill);
+        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(7, 14, 10, 4), const Radius.circular(1.5)), stroke);
+      case Art.broom:
+        stroke.color = const Color(0xFF8D5A2B);
+        stroke.strokeWidth = 2.2;
+        canvas.drawLine(const Offset(15, 3), const Offset(9, 13), stroke);
+        fill.color = color ?? energyYellow;
+        final head = Path()
+          ..moveTo(9, 12)
+          ..lineTo(4, 20)
+          ..lineTo(13, 20)
+          ..close();
+        canvas.drawPath(head, fill);
+        stroke.color = const Color(0xFFE0A800);
+        stroke.strokeWidth = 1.4;
+        canvas.drawLine(const Offset(6.5, 20), const Offset(6.5, 16.5), stroke);
+        canvas.drawLine(const Offset(9.5, 20), const Offset(9.5, 15.5), stroke);
+        canvas.drawLine(const Offset(12, 20), const Offset(12, 16.5), stroke);
     }
     canvas.restore();
   }
@@ -175,34 +267,35 @@ class _ArtIconPainter extends CustomPainter {
   bool shouldRepaint(covariant _ArtIconPainter oldDelegate) => oldDelegate.art != art || oldDelegate.color != color;
 }
 
-/// Décor de prairie original façon Mon Aventure : ciel, soleil, nuages, collines, chemin, château, arbres, fleurs.
-class MeadowScene extends StatelessWidget {
+/// Décor original façon course : ciel, soleil, nuages, collines, route avec ligne d'arrivée à damier.
+class RaceScene extends StatelessWidget {
   final double height;
 
-  const MeadowScene({this.height = 190, super.key});
+  const RaceScene({this.height = 170, super.key});
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: height,
-      child: CustomPaint(painter: _MeadowPainter()),
+      child: CustomPaint(painter: _RacePainter()),
     );
   }
 }
 
-class _MeadowPainter extends CustomPainter {
+class _RacePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
     final fill = Paint()..style = PaintingStyle.fill;
 
-    final sky = Paint()..shader = const LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: [Color(0xFFBDEFFF), skyColor],
-    ).createShader(Rect.fromLTWH(0, 0, w, h));
+    final sky = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFBDEFFF), skyColor],
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
     canvas.drawRect(Rect.fromLTWH(0, 0, w, h), sky);
 
     void cloud(double cx, double cy, double s) {
@@ -212,43 +305,103 @@ class _MeadowPainter extends CustomPainter {
       canvas.drawOval(Rect.fromCenter(center: Offset(cx + 20 * s, cy + 5 * s), width: 30 * s, height: 18 * s), fill);
     }
 
+    // soleil
     fill.color = energyYellow;
-    final sun = Offset(w - 46, 34);
+    final sun = Offset(w - 46, 30);
     for (var i = 0; i < 8; i++) {
       final a = i * pi / 4;
-      final p1 = sun + Offset(cos(a) * 24, sin(a) * 24);
-      final p2 = sun + Offset(cos(a) * 32, sin(a) * 32);
-      canvas.drawLine(p1, p2, Paint()
-        ..color = energyYellow
-        ..strokeWidth = 4
-        ..strokeCap = StrokeCap.round);
+      canvas.drawLine(
+        sun + Offset(cos(a) * 22, sin(a) * 22),
+        sun + Offset(cos(a) * 30, sin(a) * 30),
+        Paint()
+          ..color = energyYellow
+          ..strokeWidth = 4
+          ..strokeCap = StrokeCap.round,
+      );
     }
-    canvas.drawCircle(sun, 17, fill);
+    canvas.drawCircle(sun, 16, fill);
     fill.color = const Color(0xFFFFE08A);
-    canvas.drawCircle(sun - const Offset(5, 4), 5.5, fill);
+    canvas.drawCircle(sun - const Offset(5, 4), 5, fill);
 
-    cloud(56, 34, 1);
-    cloud(w * 0.42, 24, 0.8);
-    cloud(w * 0.72, 48, 0.7);
+    cloud(56, 30, 1);
+    cloud(w * 0.4, 22, 0.8);
+    cloud(w * 0.68, 42, 0.7);
 
+    // collines
     fill.color = const Color(0xFF7CC96F);
-    canvas.drawOval(Rect.fromCenter(center: Offset(w * 0.12, h + h * 0.42), width: w * 1.1, height: h * 1.5), fill);
-    fill.color = const Color(0xFF5FB85E);
-    canvas.drawOval(Rect.fromCenter(center: Offset(w * 0.88, h + h * 0.55), width: w * 1.15, height: h * 1.7), fill);
+    canvas.drawOval(Rect.fromCenter(center: Offset(w * 0.12, h + h * 0.35), width: w * 1.1, height: h * 1.4), fill);
     fill.color = successGreen;
-    canvas.drawOval(Rect.fromCenter(center: Offset(w * 0.5, h + h * 0.62), width: w * 1.3, height: h * 1.75), fill);
+    canvas.drawOval(Rect.fromCenter(center: Offset(w * 0.9, h + h * 0.45), width: w * 1.15, height: h * 1.5), fill);
 
-    fill.color = cream;
-    final path = Path()
-      ..moveTo(w * 0.46, h)
-      ..conicTo(w * 0.36, h * 0.72, w * 0.47, h * 0.52, 1.0)
-      ..conicTo(w * 0.56, h * 0.38, w * 0.5, h * 0.3, 1.0)
-      ..lineTo(w * 0.55, h * 0.3)
-      ..conicTo(w * 0.63, h * 0.42, w * 0.56, h * 0.56, 1.0)
-      ..conicTo(w * 0.48, h * 0.76, w * 0.58, h, 1.0)
+    // route qui s'éloigne vers l'horizon
+    final horizonY = h * 0.42;
+    final road = Path()
+      ..moveTo(w * 0.24, h)
+      ..lineTo(w * 0.45, horizonY)
+      ..lineTo(w * 0.55, horizonY)
+      ..lineTo(w * 0.76, h)
       ..close();
-    canvas.drawPath(path, fill);
+    fill.color = const Color(0xFF8B98A5);
+    canvas.drawPath(road, fill);
+    // bords blancs
+    strokeWhite(double x1, double y1, double x2, double y2) => canvas.drawLine(
+          Offset(x1, y1),
+          Offset(x2, y2),
+          Paint()
+            ..color = Colors.white
+            ..strokeWidth = 3
+            ..strokeCap = StrokeCap.round,
+        );
+    strokeWhite(w * 0.24, h, w * 0.45, horizonY);
+    strokeWhite(w * 0.76, h, w * 0.55, horizonY);
+    // ligne centrale jaune en pointillés
+    fill.color = energyYellow;
+    for (var y = h - 10; y > horizonY + 6; y -= 16) {
+      final t = (h - y) / (h - horizonY);
+      final hh = 10 * (1 - t * 0.6);
+      canvas.drawRect(Rect.fromCenter(center: Offset(w * 0.5, y), width: 5 * (1 - t * 0.5), height: hh), fill);
+    }
 
+    // ligne d'arrivée à damier (motif générique original)
+    final fy = horizonY + 14;
+    final fTop = horizonY + 2;
+    final cols = 8;
+    final rows = 2;
+    final fw = w * 0.30;
+    final fx = w * 0.5 - fw / 2;
+    final cw = fw / cols;
+    final ch = (fy - fTop) / rows;
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        fill.color = (r + c) % 2 == 0 ? textDark : Colors.white;
+        canvas.drawRect(Rect.fromLTWH(fx + c * cw, fTop + r * ch, cw, ch), fill);
+      }
+    }
+    // poteaux + petits drapeaux
+    void poleFlag(double x) {
+      canvas.drawLine(
+        Offset(x, fy),
+        Offset(x, fTop - h * 0.16),
+        Paint()
+          ..color = textDark
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round,
+      );
+      fill.color = adventureRed;
+      canvas.drawPath(
+        Path()
+          ..moveTo(x, fTop - h * 0.16)
+          ..lineTo(x + 16, fTop - h * 0.16 + 6)
+          ..lineTo(x, fTop - h * 0.16 + 12)
+          ..close(),
+        fill,
+      );
+    }
+
+    poleFlag(fx - 4);
+    poleFlag(fx + fw + 4);
+
+    // arbres et fleurs
     void tree(double x, double y, double s) {
       fill.color = const Color(0xFF8D5A2B);
       canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x, y + 12 * s), width: 9 * s, height: 26 * s), Radius.circular(4 * s)), fill);
@@ -259,7 +412,6 @@ class _MeadowPainter extends CustomPainter {
     }
 
     void flower(double x, double y, Color petal) {
-      fill.color = const Color(0xFF3D8B40);
       canvas.drawLine(Offset(x, y), Offset(x, y - 8), Paint()
         ..color = const Color(0xFF3D8B40)
         ..strokeWidth = 2.4
@@ -273,71 +425,13 @@ class _MeadowPainter extends CustomPainter {
       canvas.drawCircle(Offset(x, y - 9), 3, fill);
     }
 
-    tree(w * 0.1, h * 0.66, 1);
-    tree(w * 0.9, h * 0.62, 0.85);
-    flower(w * 0.22, h * 0.94, adventureRed);
-    flower(w * 0.78, h * 0.9, lilac);
-    flower(w * 0.66, h * 0.97, primaryBlue);
-
-    final cx = w * 0.5;
-    final cy = h * 0.3;
-    final s = h / 190;
-    void tower(double x) {
-      fill.color = lilac;
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, cy + 30 * s, 20 * s, 42 * s), Radius.circular(6 * s)), fill);
-      fill.color = adventureRed;
-      final roof = Path()
-        ..moveTo(x - 3 * s, cy + 32 * s)
-        ..lineTo(x + 10 * s, cy + 8 * s)
-        ..lineTo(x + 23 * s, cy + 32 * s)
-        ..close();
-      canvas.drawPath(roof, fill);
-    }
-
-    tower(cx - 52 * s);
-    tower(cx + 32 * s);
-    fill.color = Colors.white;
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(cx - 18 * s, cy + 46 * s, 36 * s, 26 * s), Radius.circular(6 * s)), fill);
-    fill.color = orange;
-    final roof = Path()
-      ..moveTo(cx - 24 * s, cy + 48 * s)
-      ..lineTo(cx, cy + 22 * s)
-      ..lineTo(cx + 24 * s, cy + 48 * s)
-      ..close();
-    canvas.drawPath(roof, fill);
-    fill.color = primaryDark;
-    canvas.drawPath(
-      Path()
-        ..moveTo(cx - 5 * s, cy + 72 * s)
-        ..lineTo(cx - 5 * s, cy + 60 * s)
-        ..arcTo(Rect.fromCenter(center: Offset(cx, cy + 60 * s), width: 10 * s, height: 10 * s), pi, pi, false)
-        ..lineTo(cx + 5 * s, cy + 72 * s)
-        ..close(),
-      fill,
-    );
-    fill.color = skyColor;
-    canvas.drawCircle(Offset(cx - 9 * s, cy + 56 * s), 3 * s, fill);
-    canvas.drawCircle(Offset(cx + 9 * s, cy + 56 * s), 3 * s, fill);
-    void flag(double x) {
-      canvas.drawLine(Offset(x, cy + 8 * s), Offset(x, cy - 6 * s), Paint()
-        ..color = textDark
-        ..strokeWidth = 2 * s
-        ..strokeCap = StrokeCap.round);
-      fill.color = energyYellow;
-      canvas.drawPath(
-        Path()
-          ..moveTo(x, cy - 6 * s)
-          ..lineTo(x + 12 * s, cy - 3 * s)
-          ..lineTo(x, cy)
-          ..close(),
-        fill,
-      );
-    }
-
-    flag(cx - 42 * s);
-    flag(cx + 42 * s);
+    tree(w * 0.1, h * 0.62, 1);
+    tree(w * 0.9, h * 0.58, 0.85);
+    flower(w * 0.2, h * 0.95, adventureRed);
+    flower(w * 0.82, h * 0.92, lilac);
+    flower(w * 0.62, h * 0.98, primaryBlue);
   }
 
   @override
-  bool shouldRepaint(covariant _MeadowPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _RacePainter oldDelegate) => false;
 }

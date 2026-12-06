@@ -97,8 +97,8 @@ class _GameButtonState extends State<GameButton> {
 
   @override
   Widget build(BuildContext context) {
-    final relief = Color.lerp(widget.background, Colors.black, 0.22)!;
-    final decoration = BoxDecoration(
+    final relief = widget.bordered ? locked : Color.lerp(widget.background, Colors.black, 0.22)!;
+    final faceDecoration = BoxDecoration(
       gradient: widget.gradient
           ? LinearGradient(
               begin: Alignment.topCenter,
@@ -107,7 +107,7 @@ class _GameButtonState extends State<GameButton> {
             )
           : null,
       color: widget.gradient ? null : widget.background,
-      borderRadius: BorderRadius.circular(radiusButton),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(radiusButton)),
       border: widget.bordered ? Border.all(color: locked, width: 2) : null,
       boxShadow: const [BoxShadow(color: Color.fromRGBO(0, 50, 100, 0.12), blurRadius: 10, offset: Offset(0, 4))],
     );
@@ -124,31 +124,31 @@ class _GameButtonState extends State<GameButton> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                height: 6,
-                decoration: BoxDecoration(color: relief, borderRadius: BorderRadius.circular(radiusButton)),
-              ),
-              Transform.translate(
-                offset: const Offset(0, -6),
-                child: Container(
-                  height: widget.height,
-                  width: double.infinity,
-                  alignment: Alignment.center,
-                  decoration: decoration,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (widget.icon != null) ...[widget.icon!, const SizedBox(width: 10)],
-                      Flexible(
-                        child: Text(
-                          widget.label,
-                          style: headingFont(fontSize: widget.fontSize, fontWeight: FontWeight.w600, color: widget.foreground),
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                height: widget.height,
+                width: double.infinity,
+                alignment: Alignment.center,
+                decoration: faceDecoration,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (widget.icon != null) ...[widget.icon!, const SizedBox(width: 10)],
+                    Flexible(
+                      child: Text(
+                        widget.label,
+                        style: headingFont(fontSize: widget.fontSize, fontWeight: FontWeight.w600, color: widget.foreground),
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                height: 6,
+                decoration: BoxDecoration(
+                  color: relief,
+                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(radiusButton)),
                 ),
               ),
             ],

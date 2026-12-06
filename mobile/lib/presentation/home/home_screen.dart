@@ -58,7 +58,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           SafeArea(
             child: Column(
               children: [
-                const MeadowScene(height: 170),
+                const RaceScene(height: 170),
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: () async {
@@ -173,20 +173,27 @@ class _QuestCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 10),
           Row(
             children: [
-              Flexible(
-                child: Text(
-                  unlocked
-                      ? 'Niveau terminé, bravo champion !'
-                      : '${stats.perfectWeeks}/${stats.switchGoalWeeks} semaines parfaites — encore ${stats.switchGoalWeeks - stats.perfectWeeks} !',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
+              const ArtIcon(Art.flag, size: 30, color: adventureRed),
+              const SizedBox(width: 10),
+              Text(
+                unlocked ? 'Objectif atteint !' : '${stats.perfectWeeks} / ${stats.switchGoalWeeks}',
+                style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 28),
               ),
+              const SizedBox(width: 8),
+              if (!unlocked)
+                Flexible(
+                  child: Text(
+                    'semaines parfaites — encore ${stats.switchGoalWeeks - stats.perfectWeeks} !',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
               if (unlocked) ...[
-                const SizedBox(width: 6),
-                const ArtIcon(Art.trophy, size: 22, color: energyYellow),
+                const ArtIcon(Art.trophy, size: 26, color: energyYellow),
+                const SizedBox(width: 4),
+                Flexible(child: Text('bravo champion !', style: Theme.of(context).textTheme.bodyMedium)),
               ],
             ],
           ),
@@ -346,7 +353,7 @@ class _TodayCard extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(color: cream, borderRadius: BorderRadius.circular(20)),
-            child: Center(child: Text(task.emoji, style: const TextStyle(fontSize: 34))),
+            child: Center(child: ArtIcon(taskArtFor(task.emoji), size: 40)),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -435,7 +442,7 @@ class _DayCardState extends State<_DayCard> with SingleTickerProviderStateMixin 
                 ],
               ),
               const Spacer(),
-              Center(child: Text(widget.task.emoji, style: const TextStyle(fontSize: 32))),
+              Center(child: ArtIcon(taskArtFor(widget.task.emoji), size: 38)),
               const Spacer(),
               Text(widget.task.task, style: Theme.of(context).textTheme.bodyLarge, maxLines: 2, overflow: TextOverflow.ellipsis),
             ],
