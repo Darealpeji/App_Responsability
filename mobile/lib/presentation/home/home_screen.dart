@@ -68,6 +68,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     padding: const EdgeInsets.fromLTRB(-20, -8, -20, 0),
                     child: const MeadowScene(height: 170),
                   ),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const ArtIcon(Art.sparkle, size: 22, color: energyYellow),
+                      const SizedBox(width: 8),
+                      Text('Missions du ', style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: primaryDark)),
+                      Text('champion', style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: primaryBlue)),
+                      const SizedBox(width: 8),
+                      const ArtIcon(Art.star, size: 20, color: energyYellow),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
