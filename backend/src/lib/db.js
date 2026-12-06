@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 import { config } from "../config.js";
+import { weekKey } from "./week.js";
 
 fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
 
@@ -73,6 +74,7 @@ CREATE TABLE IF NOT EXISTS quests (
   family_id INTEGER NOT NULL REFERENCES families(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   goal_weeks INTEGER NOT NULL CHECK (goal_weeks BETWEEN 1 AND 52),
+  start_week TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -83,6 +85,14 @@ CREATE INDEX IF NOT EXISTS idx_quests_family ON quests(family_id);
 try {
   db.exec("ALTER TABLE families ADD COLUMN task_names TEXT");
 } catch (_) {}
+try {
+  db.exec("ALTER TABLE quests ADD COLUMN start_week TEXT");
+} catch (_) {}
+const legacyQuests = db.prepare("SELECT id, created_at FROM quests WHERE start_week IS NULL").all();
+for (const q of legacyQuests) {
+  const d = new Date(q.created_at.replace(" ", "T") + "Z");
+  db.prepare("UPDATE quests SET start_week = ? WHERE id = ?").run(weekKey(d), q.id);
+}
 
 export function getOrCreateWeek(familyId, weekStart) {
   let week = db.prepare("SELECT * FROM weeks WHERE family_id = ? AND week_start = ?").get(familyId, weekStart);

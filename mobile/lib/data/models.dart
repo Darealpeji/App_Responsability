@@ -124,6 +124,7 @@ class Quest {
   final int goalWeeks;
   final int perfectWeeks;
   final bool unlocked;
+  final String? startWeek;
 
   Quest({
     required this.id,
@@ -131,6 +132,7 @@ class Quest {
     required this.goalWeeks,
     required this.perfectWeeks,
     required this.unlocked,
+    this.startWeek,
   });
 
   factory Quest.fromJson(Map<String, dynamic> json) => Quest(
@@ -139,6 +141,7 @@ class Quest {
         goalWeeks: json['goalWeeks'] as int,
         perfectWeeks: json['perfectWeeks'] as int,
         unlocked: json['unlocked'] as bool,
+        startWeek: json['startWeek'] as String?,
       );
 }
 

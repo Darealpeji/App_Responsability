@@ -16,15 +16,21 @@ router.get("/", (req, res, next) => {
       .prepare("SELECT COUNT(*) AS c FROM rewards WHERE family_id = ?")
       .get(req.user.family_id).c;
     const quests = db
-      .prepare("SELECT id, name, goal_weeks FROM quests WHERE family_id = ? ORDER BY created_at, id")
+      .prepare("SELECT id, family_id, name, goal_weeks, start_week FROM quests WHERE family_id = ? ORDER BY created_at, id")
       .all(req.user.family_id)
-      .map((q) => ({
-        id: q.id,
-        name: q.name,
-        goalWeeks: q.goal_weeks,
-        perfectWeeks,
-        unlocked: perfectWeeks >= q.goal_weeks,
-      }));
+      .map((q) => {
+        const since = db
+          .prepare("SELECT COUNT(*) AS c FROM rewards WHERE family_id = ? AND week_start >= ?")
+          .get(q.family_id, q.start_week || "0000-00-00").c;
+        return {
+          id: q.id,
+          name: q.name,
+          goalWeeks: q.goal_weeks,
+          startWeek: q.start_week,
+          perfectWeeks: since,
+          unlocked: since >= q.goal_weeks,
+        };
+      });
     const currentKey = weekKey();
     const week = getOrCreateWeek(req.user.family_id, currentKey);
     const full = weekWithTasks(week);

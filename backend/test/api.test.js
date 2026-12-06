@@ -7,6 +7,7 @@ process.env.NODE_ENV = "test";
 
 const { createApp } = await import("../src/app.js");
 const { weekKey } = await import("../src/lib/week.js");
+const { db } = await import("../src/lib/db.js");
 
 const app = createApp();
 const server = await new Promise((resolve) => {
@@ -146,6 +147,15 @@ try {
   check("la semaine affiche les noms personnalisés", weekT.data.tasks[6].task === "Ranger" && weekT.data.tasks[0].task === "Mettre la table");
   const badT = await api("PUT", "/api/family", { token: papa.accessToken, body: { taskNames: ["a", "b"] } });
   check("taskNames invalide (pas 7) -> 400", badT.status === 400);
+
+  console.log("regression: une quête ne compte que depuis sa création");
+  db.prepare("INSERT INTO rewards (family_id, week_start, amount) VALUES (?, '2020-01-06', 1)").run(papa.user.familyId);
+  const qOld = await api("POST", "/api/quests", { token: papa.accessToken, body: { name: "Test départ", goalWeeks: 2 } });
+  const statsOld = await api("GET", "/api/stats", { token: papa.accessToken });
+  const qo = statsOld.data.quests.find((q) => q.name === "Test départ");
+  check("2 semaines au total mais 1 seule depuis la création de la quête -> verrouillée", statsOld.data.perfectWeeks === 2 && qo.perfectWeeks === 1 && qo.unlocked === false);
+  await api("DELETE", "/api/quests/" + qOld.data.id, { token: papa.accessToken });
+  db.prepare("DELETE FROM rewards WHERE week_start = '2020-01-06'").run();
 
   console.log("reset de semaine");
   const reset = await api("POST", `/api/weeks/${weekStart}/reset`, { token: papa.accessToken });
