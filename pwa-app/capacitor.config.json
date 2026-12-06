@@ -1,0 +1,6 @@
+{
+  "appId": "com.missionchampion.app",
+  "appName": "Mission Champion",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
