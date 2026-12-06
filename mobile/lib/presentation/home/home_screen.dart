@@ -27,17 +27,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _weekCelebrating = false;
   bool _questDismissed = false;
 
-  @override
-  void initState() {
-    super.initState();
-    ref.listen(statsProvider, (prev, next) {
-      final s = next.valueOrNull;
-      if (s != null && !s.allQuests.any((q) => q.unlocked) && _questDismissed) {
-        setState(() => _questDismissed = false);
-      }
-    });
-  }
-
   Future<void> _toggleTask(Week week, WeekTask task) async {
     final repo = ref.read(weeksRepositoryProvider);
     final updated = await repo.setTask(week.weekStart, task.index, !task.done);
@@ -58,6 +47,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final isCurrent = weekStart == today;
     final todayIndex = DateTime.now().weekday - 1;
     final dark = Theme.of(context).brightness == Brightness.dark;
+
+    ref.listen(statsProvider, (prev, next) {
+      final s = next.valueOrNull;
+      if (s != null && !s.allQuests.any((q) => q.unlocked) && _questDismissed) {
+        setState(() => _questDismissed = false);
+      }
+    });
 
     return Scaffold(
       body: Stack(
