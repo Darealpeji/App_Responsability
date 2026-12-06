@@ -49,7 +49,7 @@ class LevelPath extends StatelessWidget {
                       height: 5,
                       margin: const EdgeInsets.only(bottom: 22),
                       decoration: BoxDecoration(
-                        color: week.tasks[i].done ? successGreen : track,
+                        color: week.tasks[i].done ? adventureRed : track,
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
@@ -74,8 +74,8 @@ class _LevelNode extends StatelessWidget {
   Widget build(BuildContext context) {
     final done = task.done;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final bg = done ? successGreen : (isToday ? Colors.white : (dark ? darkCard : const Color(0xFFE5E5EA)));
-    final border = isToday && !done ? adventureRed : (done ? successGreen : Colors.transparent);
+    final bg = done ? adventureRed : (isToday ? Colors.white : (dark ? darkCard : const Color(0xFFE5E5EA)));
+    final border = isToday && !done ? orange : (done ? adventureRed : Colors.transparent);
     return GestureDetector(
       onTap: onTap,
       child: Column(

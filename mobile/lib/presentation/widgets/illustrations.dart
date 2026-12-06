@@ -144,7 +144,7 @@ class _ArtIconPainter extends CustomPainter {
         canvas.drawCircle(const Offset(15.6, 11.6), 1.3, fill);
         canvas.drawCircle(const Offset(18, 13.9), 1.3, fill);
       case Art.check:
-        fill.color = color ?? successGreen;
+        fill.color = color ?? adventureRed;
         canvas.drawCircle(const Offset(12, 12), 10, fill);
         stroke.color = Colors.white;
         stroke.strokeWidth = 2.6;
@@ -330,7 +330,7 @@ class _RacePainter extends CustomPainter {
     // collines
     fill.color = const Color(0xFF7CC96F);
     canvas.drawOval(Rect.fromCenter(center: Offset(w * 0.12, h + h * 0.35), width: w * 1.1, height: h * 1.4), fill);
-    fill.color = successGreen;
+    fill.color = adventureRed;
     canvas.drawOval(Rect.fromCenter(center: Offset(w * 0.9, h + h * 0.45), width: w * 1.15, height: h * 1.5), fill);
 
     // route qui s'éloigne vers l'horizon
@@ -405,7 +405,7 @@ class _RacePainter extends CustomPainter {
     void tree(double x, double y, double s) {
       fill.color = const Color(0xFF8D5A2B);
       canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x, y + 12 * s), width: 9 * s, height: 26 * s), Radius.circular(4 * s)), fill);
-      fill.color = successGreen;
+      fill.color = adventureRed;
       canvas.drawCircle(Offset(x, y - 6 * s), 17 * s, fill);
       canvas.drawCircle(Offset(x - 12 * s, y + 4 * s), 11 * s, fill);
       canvas.drawCircle(Offset(x + 12 * s, y + 5 * s), 10 * s, fill);

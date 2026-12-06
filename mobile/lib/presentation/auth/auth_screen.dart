@@ -74,7 +74,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     const Text('🗺️', style: TextStyle(fontSize: 52)),
                     const SizedBox(height: 8),
                     Text(
-                      'La Mission de Champions',
+                      'Les Missions de Champion',
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: primaryBlue),
                     ),
                     const SizedBox(height: 4),

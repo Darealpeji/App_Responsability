@@ -35,7 +35,7 @@ class MissionsApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final boot = ref.watch(bootstrapProvider);
     return MaterialApp(
-      title: 'La Mission de Champions',
+      title: 'Les Missions de Champion',
       debugShowCheckedModeBanner: false,
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),

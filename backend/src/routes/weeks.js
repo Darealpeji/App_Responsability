@@ -79,6 +79,9 @@ router.put("/:weekStart/tasks/:index", (req, res, next) => {
     let awarded = false;
     if (doneCount === 7) {
       awarded = awardPerfectWeek(req.user.family_id, key);
+    } else {
+      db.prepare("DELETE FROM rewards WHERE family_id = ? AND week_start = ?").run(req.user.family_id, key);
+      db.prepare("UPDATE weeks SET perfect_awarded = 0 WHERE id = ?").run(week.id);
     }
     const updated = db.prepare("SELECT * FROM weeks WHERE id = ?").get(week.id);
     res.json({ ...serializeWeek(updated), justAwarded: awarded });

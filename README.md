@@ -91,8 +91,8 @@ le navigateur) — pratique pour un test rapide sur tablette.
 
 ## Nom de l'app sur l'écran d'accueil Android
 Après `flutter create --platforms android .`, ouvre `mobile/android/app/src/main/AndroidManifest.xml`
-et remplace `android:label="missions_champion"` par `android:label="La Mission de Champions"`.
+et remplace `android:label="missions_champion"` par `android:label="Les Missions de Champion"`.
 
 ## Nom de l'app sur l'écran d'accueil Android
 Après `flutter create --platforms android .`, ouvre `mobile/android/app/src/main/AndroidManifest.xml`
-et remplace `android:label="missions_champion"` par `android:label="La Mission de Champions"`.
+et remplace `android:label="missions_champion"` par `android:label="Les Missions de Champion"`.

@@ -48,7 +48,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 Text('Réglages enregistrés'),
               ],
             ),
-            backgroundColor: successGreen,
+            backgroundColor: adventureRed,
             behavior: SnackBarBehavior.floating,
           ),
         );

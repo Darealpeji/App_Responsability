@@ -50,7 +50,7 @@ class StarBurstState extends State<StarBurst> with SingleTickerProviderStateMixi
 
   void burst({bool big = false}) {
     final rand = Random();
-    final colors = [energyYellow, orange, adventureRed, lilac, successGreen];
+    final colors = [energyYellow, orange, adventureRed, lilac, adventureRed];
     _stars.clear();
     final count = big ? 70 : 26;
     for (var i = 0; i < count; i++) {

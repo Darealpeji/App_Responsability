@@ -24,6 +24,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final GlobalKey<StarBurstState> _starKey = GlobalKey<StarBurstState>();
+  bool _switchDismissed = false;
 
   Future<void> _toggleTask(Week week, WeekTask task) async {
     final repo = ref.read(weeksRepositoryProvider);
@@ -72,7 +73,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('La Mission de Champions', style: Theme.of(context).textTheme.displayLarge?.copyWith(color: primaryBlue)),
+                            Text('Les Missions de Champion', style: Theme.of(context).textTheme.displayLarge?.copyWith(color: primaryBlue)),
                             stats.when(
                               data: (s) => Text('Les responsabilités de ${s.kidName}', style: Theme.of(context).textTheme.bodyMedium),
                               loading: () => Text('Bonne aventure !', style: Theme.of(context).textTheme.bodyMedium),
@@ -106,7 +107,49 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
           StarBurst(key: _starKey),
+          if (stats.hasValue && stats.value!.switchUnlocked && !_switchDismissed)
+            _SwitchCelebration(onDismiss: () => setState(() => _switchDismissed = true)),
         ],
+      ),
+    );
+  }
+}
+
+class _SwitchCelebration extends StatelessWidget {
+  final VoidCallback onDismiss;
+
+  const _SwitchCelebration({required this.onDismiss});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.black.withValues(alpha: 0.55),
+      child: Center(
+        child: Container(
+          margin: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: cream,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: shadowCard,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('🏁', style: TextStyle(fontSize: 56)),
+              const SizedBox(height: 4),
+              const Text('🏆', style: TextStyle(fontSize: 64)),
+              const SizedBox(height: 12),
+              Text(
+                'Félicitations, tu as rempli la mission Switch ! Tu es un champion !',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(color: primaryDark),
+              ),
+              const SizedBox(height: 20),
+              GameButton(label: 'Génial ! 🎮', onPressed: onDismiss),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -155,7 +198,7 @@ class _QuestCard extends StatelessWidget {
               value: pct,
               minHeight: 16,
               backgroundColor: const Color(0xFFEAD9A0),
-              valueColor: AlwaysStoppedAnimation<Color>(unlocked ? successGreen : energyYellow),
+              valueColor: AlwaysStoppedAnimation<Color>(unlocked ? adventureRed : energyYellow),
             ),
           ),
           const SizedBox(height: 10),
@@ -251,7 +294,7 @@ class _WeekView extends StatelessWidget {
         const SizedBox(height: 14),
         Text(
           week.doneCount == 7 ? '⭐ Semaine parfaite ! +1 € ⭐' : '${week.doneCount}/7 responsabilités validées',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(color: week.doneCount == 7 ? successGreen : null),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(color: week.doneCount == 7 ? adventureRed : null),
         ),
       ],
     );
@@ -274,7 +317,7 @@ class _TodayCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: done ? successGreen : adventureRed, width: 3),
+        border: Border.all(color: done ? adventureRed : orange, width: 3),
         boxShadow: shadowCard,
       ),
       padding: const EdgeInsets.all(16),
@@ -285,7 +328,7 @@ class _TodayCard extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(color: done ? successGreen : adventureRed, borderRadius: BorderRadius.circular(999)),
+                decoration: BoxDecoration(color: done ? adventureRed : orange, borderRadius: BorderRadius.circular(999)),
                 child: Text('RESPONSABILITÉ DU JOUR', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 0.5)),
               ),
               const Spacer(),
@@ -358,7 +401,7 @@ class _DayCardState extends State<_DayCard> with SingleTickerProviderStateMixin 
           decoration: BoxDecoration(
             color: cardBg,
             borderRadius: BorderRadius.circular(24),
-            border: done ? Border.all(color: successGreen, width: 2.5) : null,
+            border: done ? Border.all(color: adventureRed, width: 2.5) : null,
             boxShadow: shadowCard,
           ),
           padding: const EdgeInsets.all(12),
@@ -372,7 +415,7 @@ class _DayCardState extends State<_DayCard> with SingleTickerProviderStateMixin 
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
                     child: done
-                        ? const CircleAvatar(radius: 13, backgroundColor: successGreen, child: Icon(Icons.check, color: Colors.white, size: 16))
+                        ? const CircleAvatar(radius: 13, backgroundColor: adventureRed, child: Icon(Icons.check, color: Colors.white, size: 16))
                         : CircleAvatar(radius: 13, backgroundColor: dark ? darkCard : const Color(0xFFE5E5EA), child: const Icon(Icons.star, size: 15, color: energyYellow)),
                   ),
                 ],

@@ -40,7 +40,7 @@ class GameButton extends StatefulWidget {
     this.height = buttonMainHeight,
     this.fontSize = 18,
     this.icon,
-  })  : background = successGreen,
+  })  : background = adventureRed,
         foreground = Colors.white;
 
   const GameButton.danger({
@@ -83,14 +83,14 @@ class _GameButtonState extends State<GameButton> {
         scale: _pressed ? 0.95 : 1.0,
         duration: const Duration(milliseconds: 120),
         child: SizedBox(
-          height: widget.height + 6,
+          height: widget.height + 5,
           child: Stack(
             children: [
               Positioned(
-                left: 6,
-                right: 6,
+                left: 0,
+                right: 0,
                 bottom: 0,
-                height: 12,
+                height: widget.height,
                 child: Container(
                   decoration: BoxDecoration(color: relief, borderRadius: BorderRadius.circular(radiusButton)),
                 ),

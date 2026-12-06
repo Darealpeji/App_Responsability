@@ -122,7 +122,7 @@ try {
   const again = await api("PUT", `/api/weeks/${weekStart}/tasks/3`, { token: papa.accessToken, body: { done: false } });
   check("decocher une mission -> pas de double récompense", again.data.justAwarded === false);
   const statsAfter = await api("GET", "/api/stats", { token: papa.accessToken });
-  check("1€ acquis reste acquis apres decochage", statsAfter.data.totalEuros === 1);
+  check("decochage -> semaine recalculée, 1€ retiré", statsAfter.data.totalEuros === 0 && statsAfter.data.perfectWeeks === 0);
   await api("PUT", `/api/weeks/${weekStart}/tasks/3`, { token: papa.accessToken, body: { done: true } });
 
   console.log("reset de semaine");
